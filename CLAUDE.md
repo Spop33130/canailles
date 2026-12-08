@@ -48,3 +48,9 @@ medium et gras). Couleurs et polices uniquement via `tokens.css` : aucune
 valeur en dur dans les composants.
 
 **Grilles :** `minmax(0, 1fr)`, jamais `1fr` seul.
+
+**Domaine : `lescanailles-begles.fr`, zone DNS chez o2switch**, site servi
+par Vercel (A `@` et `www` vers `76.76.21.21`, `www` redirigé vers l’adresse
+sans www dans `vercel.json`). Le HSTS reste limité au site, sans
+`includeSubDomains` ni `preload` : o2switch sert aussi la messagerie et le
+cPanel sur des sous-domaines du même nom.

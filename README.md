@@ -42,6 +42,8 @@ npm run build     # vérification des types (astro check) puis build dans dist/
   haut et dans le pied de page.
 - **Vercel** en hébergement statique ; en-têtes de sécurité (dont la CSP
   ouverte aux seuls domaines Zenchef) et cache dans `vercel.json`.
+- **Domaine `lescanailles-begles.fr`** : zone DNS chez o2switch, qui pointe
+  vers Vercel ; `www` redirige vers l’adresse sans www.
 
 ## Où sont les choses
 
