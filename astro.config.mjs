@@ -1,5 +1,6 @@
-// Site 100 % statique. Le seul JavaScript embarqué tient dans le layout :
-// repli de la bannière au défilement et indicateur « ouvert maintenant ».
+// Site 100 % statique : quelques petits scripts (menu mobile, pastille
+// « ouvert maintenant », pastilles de la carte, chargement de Zenchef).
+// build.format 'file' + cleanUrls côté Vercel : /la-carte.html servi en /la-carte.
 // `site` sert aux URL absolues (canonical, Open Graph, sitemap JSON-LD) —
 // à remplacer le jour où un vrai nom de domaine est branché sur Vercel.
 import { defineConfig } from 'astro/config';

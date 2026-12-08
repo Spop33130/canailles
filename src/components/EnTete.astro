@@ -1,68 +1,115 @@
 ---
-// En-tête fixe en deux étages : la bannière bordeaux du menu du jour, puis
-// la barre de navigation. Quand on descend, tout l'en-tête remonte de la
-// hauteur de la bannière (elle disparaît, la barre reste) ; quand on
-// remonte, la bannière revient.
+// En-tête fixe : le logo et le nom à gauche, trois liens, et le bouton
+// Réserver à droite. Sur la page d'accueil il se pose, transparent, sur la
+// grande photo du haut, puis prend un fond beige dès qu'on descend.
+// Sur téléphone, les liens passent dans un panneau ouvert par un bouton
+// « Menu » ; Réserver et Appeler restent dans la barre du bas.
 import Logo from './Logo.astro';
 import Icone from './Icone.astro';
 import { maison } from '../data/maison';
-import { menuDuJour } from '../data/carte';
+import { cheminPublic } from '../lib/chemin-public';
+
+interface Props {
+  // Vrai sur la page d'accueil, où l'en-tête recouvre la photo du héros.
+  surPhoto?: boolean;
+}
+
+const { surPhoto = false } = Astro.props;
+const chemin = cheminPublic(Astro.url);
+
+const liens = [
+  { href: '/#le-lieu', texte: 'Le lieu' },
+  { href: '/la-carte', texte: 'La carte' },
+  { href: '/#infos', texte: 'Infos pratiques' },
+];
 ---
 
-<header class="entete" data-entete>
-  <p class="entete__banniere">
-    <a href="/#carte">
-      <span class="entete__banniere-long">Menu du jour à {menuDuJour.prix} € — entrée ou dessert, et le plat du jour. {menuDuJour.quand}.</span>
-      <span class="entete__banniere-court">Menu du jour {menuDuJour.prix} € · semaine midi</span>
+<header class:list={['entete', { 'entete--sur-photo': surPhoto }]} data-entete>
+  <div class="entete__interieur page">
+    <a class="entete__marque" href="/" aria-label={`${maison.nom}, accueil`}>
+      <Logo class="entete__logo" />
+      <span class="entete__nom" aria-hidden="true">Les Canailles</span>
     </a>
-  </p>
-  <div class="entete__barre">
-    <div class="entete__interieur page">
-      <a class="entete__marque" href="/" aria-label="Les Canailles, accueil">
-        <Logo class="entete__logo" />
-      </a>
-      <nav class="entete__liens" aria-label="Sections">
-        <a href="/#carte">La carte</a>
-        <a href="/#maison">La maison</a>
-        <a href="/#venir">Venir</a>
-      </nav>
-      <a class="bouton bouton--plein entete__appel" href={maison.telephone.lien}>
+
+    <button
+      class="entete__ouvrir"
+      type="button"
+      aria-expanded="false"
+      aria-controls="navigation"
+      data-ouvrir-menu
+    >
+      <span class="entete__icone-ouvrir"><Icone nom="menu" /></span>
+      <span class="entete__icone-fermer"><Icone nom="fermer" /></span>
+      <span class="visually-hidden">Ouvrir le menu</span>
+    </button>
+
+    <nav class="entete__nav" id="navigation" aria-label="Navigation principale" data-menu>
+      <ul class="entete__liens">
+        {
+          liens.map(({ href, texte }) => (
+            <li>
+              <a href={href} aria-current={chemin === href ? 'page' : undefined}>
+                {texte}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="bouton bouton--plein entete__reserver" href={maison.zenchef.lien} data-reserver>Réserver</a>
+      <a class="entete__telephone" href={maison.telephone.lien}>
         <Icone nom="telephone" />
         {maison.telephone.affiche}
       </a>
-    </div>
+    </nav>
   </div>
 </header>
 
 <script>
-  // Repli de la bannière : on ne regarde que le sens du défilement, et on
-  // garde tout affiché tant qu'on est tout en haut de la page.
   const entete = document.querySelector<HTMLElement>('[data-entete]');
-  if (entete) {
-    let dernierY = window.scrollY;
-    let enAttente = false;
+  const bouton = document.querySelector<HTMLButtonElement>('[data-ouvrir-menu]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
 
-    const mettreAJour = () => {
-      const y = window.scrollY;
-      if (y < 48) entete.classList.remove('est-replie');
-      else if (y > dernierY + 4) entete.classList.add('est-replie');
-      else if (y < dernierY - 4) entete.classList.remove('est-replie');
-      entete.classList.toggle('a-defile', y > 8);
-      dernierY = y;
+  if (entete && bouton && menu) {
+    // Fond plein dès qu'on a quitté le haut de la page.
+    let enAttente = false;
+    const suivreDefilement = () => {
+      entete.classList.toggle('a-defile', window.scrollY > 24);
       enAttente = false;
     };
-
     window.addEventListener(
       'scroll',
       () => {
         if (!enAttente) {
           enAttente = true;
-          requestAnimationFrame(mettreAJour);
+          requestAnimationFrame(suivreDefilement);
         }
       },
       { passive: true },
     );
-    mettreAJour();
+    suivreDefilement();
+
+    // Le panneau de navigation sur téléphone.
+    const libelle = bouton.querySelector('.visually-hidden');
+    const basculer = (ouvert: boolean) => {
+      bouton.setAttribute('aria-expanded', String(ouvert));
+      entete.classList.toggle('menu-ouvert', ouvert);
+      document.documentElement.classList.toggle('defilement-bloque', ouvert);
+      if (libelle) libelle.textContent = ouvert ? 'Fermer le menu' : 'Ouvrir le menu';
+    };
+
+    bouton.addEventListener('click', () => basculer(bouton.getAttribute('aria-expanded') !== 'true'));
+    // Un lien choisi (même une ancre de la page) referme le panneau.
+    menu.addEventListener('click', (evenement) => {
+      if (evenement.target instanceof Element && evenement.target.closest('a')) basculer(false);
+    });
+    document.addEventListener('keydown', (evenement) => {
+      if (evenement.key === 'Escape' && entete.classList.contains('menu-ouvert')) {
+        basculer(false);
+        bouton.focus();
+      }
+    });
+    // Repassé en largeur ordinateur, le panneau n'a plus lieu d'être.
+    window.matchMedia('(min-width: 48rem)').addEventListener('change', () => basculer(false));
   }
 </script>
 
@@ -71,49 +118,21 @@ import { menuDuJour } from '../data/carte';
     position: fixed;
     inset: 0 0 auto;
     z-index: 50;
-    transition: transform var(--dur-slow) var(--ease-out);
-  }
-
-  .entete.est-replie {
-    transform: translateY(calc(var(--banner-h) * -1));
-  }
-
-  .entete__banniere {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: var(--banner-h);
-    padding-inline: var(--gutter);
-    background: var(--color-bordeaux);
-    color: var(--color-on-bordeaux);
-    font-size: var(--text-sm);
-    text-align: center;
-  }
-
-  .entete__banniere a {
-    overflow: hidden;
-    text-decoration: none;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .entete__banniere a:hover {
-    text-decoration: underline;
-  }
-
-  .entete__banniere-court {
-    display: none;
-  }
-
-  .entete__barre {
     height: var(--bar-h);
+    color: var(--color-rouge);
     background: var(--color-paper);
-    border-bottom: var(--rule-thin) solid transparent;
-    transition: border-color var(--dur-base) var(--ease-out);
+    border-bottom: var(--rule-thin) solid var(--color-rule);
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out),
+      color var(--dur-base) var(--ease-out);
   }
 
-  .entete.a-defile .entete__barre {
-    border-bottom-color: var(--color-rule);
+  /* Sur la photo du haut : pas de fond, texte beige. */
+  .entete--sur-photo:not(.a-defile, .menu-ouvert) {
+    color: var(--color-paper);
+    background: transparent;
+    border-bottom-color: transparent;
   }
 
   .entete__interieur {
@@ -124,63 +143,158 @@ import { menuDuJour } from '../data/carte';
   }
 
   .entete__marque {
-    color: var(--color-bordeaux);
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
     flex: none;
+    text-decoration: none;
   }
 
   .entete__marque :global(.entete__logo) {
-    height: calc(var(--bar-h) - var(--space-xs));
+    height: calc(var(--bar-h) - var(--space-md));
+  }
+
+  .entete__nom {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-strong);
+    font-style: italic;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .entete__nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+    margin-inline-start: auto;
   }
 
   .entete__liens {
     display: flex;
     gap: var(--space-lg);
-    margin-inline-start: auto;
   }
 
   .entete__liens a {
-    font-family: var(--font-display);
-    font-size: var(--text-base);
-    letter-spacing: 0.04em;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-strong);
+    letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     text-decoration: none;
     white-space: nowrap;
-    color: var(--color-bordeaux);
     background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat;
+    padding-block: var(--space-3xs);
     transition: background-size var(--dur-base) var(--ease-out);
   }
 
-  .entete__liens a:hover {
+  .entete__liens a:hover,
+  .entete__liens a[aria-current="page"] {
     background-size: 100% 2px;
   }
 
-  @media (max-width: 47.99rem) {
-    .entete__banniere-long {
-      display: none;
-    }
+  .entete__reserver {
+    min-height: var(--control-h-sm);
+  }
 
-    .entete__banniere-court {
-      display: inline;
-    }
+  /* Sur la photo, le bouton passe en beige pour rester lisible. */
+  .entete--sur-photo:not(.a-defile, .menu-ouvert) .entete__reserver {
+    background: var(--color-paper);
+    border-color: var(--color-paper);
+    color: var(--color-rouge);
+  }
 
-    /* Sur téléphone, l'appel vit dans la barre du bas : on garde ici
-       uniquement le logo et les trois ancres. */
-    .entete__appel {
-      display: none;
-    }
+  /* Le numéro n'apparaît que dans le panneau mobile. */
+  .entete__telephone,
+  .entete__ouvrir {
+    display: none;
+  }
 
-    .entete__liens {
+  .entete :focus-visible {
+    outline-color: currentColor;
+  }
+
+  @media (max-width: 63.99rem) {
+    .entete__liens,
+    .entete__nav {
       gap: var(--space-md);
     }
   }
 
-  @media (max-width: 22rem) {
+  @media (max-width: 47.99rem) {
+    .entete__ouvrir {
+      display: grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
+      margin-inline: auto calc(var(--space-xs) * -1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      line-height: 0;
+      cursor: pointer;
+    }
+
+    .entete__ouvrir :global(svg) {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    /* Trois traits quand le panneau est fermé, une croix quand il est ouvert. */
+    .entete__icone-fermer,
+    .entete.menu-ouvert .entete__icone-ouvrir {
+      display: none;
+    }
+
+    .entete.menu-ouvert .entete__icone-fermer {
+      display: block;
+    }
+
+    /* Le panneau occupe l'écran sous l'en-tête, au-dessus de la barre
+       d'actions. Fermé, il est retiré du flux et de la tabulation. */
+    .entete__nav {
+      position: fixed;
+      inset: var(--bar-h) 0 0;
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-lg);
+      padding: var(--space-xl) var(--gutter);
+      background: var(--color-paper);
+      color: var(--color-rouge);
+      overflow-y: auto;
+    }
+
+    .entete.menu-ouvert .entete__nav {
+      display: flex;
+    }
+
     .entete__liens {
-      gap: var(--space-sm);
+      flex-direction: column;
+      gap: var(--space-md);
     }
 
     .entete__liens a {
-      font-size: var(--text-sm);
+      font-size: var(--text-2xl);
+      font-style: italic;
+      letter-spacing: -0.01em;
+      text-transform: none;
+    }
+
+    .entete__telephone {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2xs);
+      font-weight: var(--weight-strong);
+      text-decoration: none;
+    }
+
+    .entete__telephone :global(svg) {
+      width: 1.2rem;
+      height: 1.2rem;
+    }
+
+    :global(html.defilement-bloque) {
+      overflow: hidden;
     }
   }
 </style>

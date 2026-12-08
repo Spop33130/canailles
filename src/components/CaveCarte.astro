@@ -1,0 +1,192 @@
+---
+// La cave, une sous-section par famille (rouges, blancs, rosés, pétillants).
+// Deux présentations du même contenu, une seule affichée à la fois :
+//  - à partir de 40 rem, un vrai tableau (domaine, appellation, puis un
+//    prix par contenance) ;
+//  - en dessous, un bloc par vin, parce qu'un tableau à cinq colonnes ne
+//    tient pas sur un téléphone sans défiler de côté.
+import { cave, contenances, type Vin } from '../data/vins';
+import { prixLisible } from '../data/carte';
+
+// « 4 € », « 3,50 € » : le prix, ou rien si la carte papier n'en donne pas.
+const enEuros = (prix: number | undefined) => (prix === undefined ? undefined : `${prixLisible(prix)} €`);
+
+// Les prix d'un vin tels qu'on les lit sur mobile, dans l'ordre de la
+// carte : « Verre 4 € · Bouteille 20 € ». Une contenance absente est omise.
+function prixEnClair(vin: Vin): string {
+  const parContenance: [string, number | undefined][] = [
+    ['Verre', vin.verre],
+    ['Demi', vin.demiBouteille],
+    ['Bouteille', vin.bouteille],
+  ];
+  return parContenance
+    .flatMap(([nom, prix]) => (prix === undefined ? [] : [`${nom} ${enEuros(prix)}`]))
+    .join(' · ');
+}
+---
+
+<section class="cave" id="vins" aria-labelledby="vins-titre">
+  <h2 id="vins-titre">Vins</h2>
+  <p class="cave__contenances">
+    Verre {contenances.verre} · demi-bouteille {contenances.demiBouteille} · bouteille {contenances.bouteille}
+  </p>
+
+  {
+    cave.map((famille) => (
+      <div class="famille" id={famille.id}>
+        <h3>{famille.nom}</h3>
+
+        <table class="famille__tableau">
+          <caption class="visually-hidden">{famille.nom}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Domaine</th>
+              <th scope="col">Appellation</th>
+              <th scope="col" class="prix">{contenances.verre}</th>
+              <th scope="col" class="prix">{contenances.demiBouteille}</th>
+              <th scope="col" class="prix">{contenances.bouteille}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {famille.vins.map((vin) => (
+              <tr>
+                <th scope="row">{vin.domaine}</th>
+                <td>{vin.appellation}</td>
+                {[vin.verre, vin.demiBouteille, vin.bouteille].map((prix) => (
+                  <td class="prix">
+                    {prix === undefined ? <span class="visually-hidden">Non proposé</span> : enEuros(prix)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <ul class="famille__blocs">
+          {famille.vins.map((vin) => (
+            <li class="bloc">
+              <p class="bloc__domaine">{vin.domaine}</p>
+              <p class="bloc__appellation">{vin.appellation}</p>
+              <p class="bloc__prix">{prixEnClair(vin)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .cave {
+    /* Même décalage que les autres sections : la rangée de pastilles collante. */
+    scroll-margin-top: var(--pastilles-h);
+  }
+
+  h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .cave__contenances {
+    margin-top: var(--space-3xs);
+    color: var(--color-ink-soft);
+  }
+
+  /* L'id de chaque famille (rouges, blancs, roses, petillants) sert d'ancre. */
+  .famille {
+    margin-top: var(--space-xl);
+    scroll-margin-top: var(--pastilles-h);
+  }
+
+  h3 {
+    padding-bottom: var(--space-2xs);
+    border-bottom: 2px solid var(--color-rouge);
+    font-size: var(--text-xl);
+  }
+
+  /* ----- Version tableau (ordinateur et tablette) ----- */
+
+  .famille__tableau {
+    display: none;
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .famille__tableau th,
+  .famille__tableau td {
+    padding: var(--space-xs) var(--space-2xs);
+    border-bottom: var(--rule-thin) solid var(--color-rule);
+    text-align: left;
+    vertical-align: baseline;
+    overflow-wrap: anywhere;
+  }
+
+  .famille__tableau thead th {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+
+  /* « 15 cl » doit rester en minuscules : l'unité n'est pas une capitale. */
+  .famille__tableau thead .prix {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* Le nom du domaine est une cellule d'en-tête de ligne (pour les lecteurs
+     d'écran) mais doit se lire comme du texte ordinaire, en gras. */
+  .famille__tableau tbody th {
+    font-weight: var(--weight-strong);
+    color: var(--color-ink);
+  }
+
+  .famille__tableau .prix {
+    width: 5.5rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .famille__tableau tbody .prix {
+    font-weight: var(--weight-strong);
+    color: var(--color-rouge);
+  }
+
+  /* ----- Version blocs (téléphone) ----- */
+
+  .famille__blocs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bloc {
+    padding-block: var(--space-xs);
+    border-bottom: var(--rule-thin) solid var(--color-rule);
+  }
+
+  .bloc__domaine {
+    font-weight: var(--weight-strong);
+    line-height: var(--leading-snug);
+  }
+
+  .bloc__appellation {
+    font-size: var(--text-sm);
+    color: var(--color-ink-soft);
+  }
+
+  .bloc__prix {
+    margin-top: var(--space-3xs);
+    font-weight: var(--weight-strong);
+    color: var(--color-rouge);
+  }
+
+  @media (min-width: 40rem) {
+    .famille__tableau {
+      display: table;
+    }
+
+    .famille__blocs {
+      display: none;
+    }
+  }
+</style>

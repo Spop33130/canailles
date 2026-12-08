@@ -11,9 +11,25 @@ horaires changent, c’est `src/data/maison.ts` et rien d’autre : le tableau,
 la pastille « Ouvert » et le JSON-LD en dépendent. Une fermeture après
 minuit s’écrit au-delà de 24:00 (`'25:00'` pour 1 h).
 
-**La carte est recopiée de l’ardoise papier.** Aucun plat ni prix inventé.
-Le plat du jour est à 11 € sur la carte mais 12 € sur l’ardoise de la
-vitrine : à faire confirmer avant de toucher.
+**La carte et la cave sont recopiées de la carte papier** remise le
+8 décembre 2026 (`src/data/carte.ts`, `src/data/vins.ts`). Aucun plat, prix
+ni mention « végétarien » inventés : seuls les plats que la carte dit
+végétariens le sont. Plat du jour 13 €, menu du midi 16 € / 22 € (sauf
+week-end et jours fériés). La mention « Origine de la viande bovine :
+Europe » est obligatoire, elle reste sur la page carte.
+
+**Réservations : Zenchef en ligne, et le téléphone à côté.** Le module
+(`ModuleZenchef.astro`, identifiant dans `maison.ts`) ne se charge qu’au
+survol ou au clic d’un bouton Réserver, sans ouverture automatique ni
+traceurs Google (`data-disable-gtm`, `data-disable-ga4`) : c’est ce qui
+permet de garder un site sans bandeau cookies. Tout lien
+`<a href={maison.zenchef.lien} data-reserver>` l’ouvre. La CSP de
+`vercel.json` n’autorise que `sdk.zenchef.com` et `bookings.zenchef.com`.
+Pas de formulaire maison (groupes, privatisation) : personne ne le
+traiterait. Le script Zenchef exige que sa balise porte l’id `zenchef-sdk`.
+
+**Structure et ergonomie reprises de bistrotraoul.fr** à la demande du
+patron : jamais ses textes, ses photos ni son code.
 
 **Aucun avis ni chiffre inventé.** La citation vient d’un avis client
 publié par les Canailles ; la note Google (4,8 / 147 avis) est datée de
@@ -26,7 +42,9 @@ dans le pied de page tant que le site parle de vins et de spiritueux.
 agrandit pas. Si des originaux plus grands arrivent, garder les noms de
 fichiers `NN-description.jpg`.
 
-**Couleurs et polices uniquement via `tokens.css`.** Aucune valeur en dur
-dans les composants.
+**Charte du patron (décembre 2026) : rouge `#602020`, beige `#F5F5DC`,
+Poppins** (gros titres en gras italique, sous-titres en gras, texte en
+medium et gras). Couleurs et polices uniquement via `tokens.css` : aucune
+valeur en dur dans les composants.
 
 **Grilles :** `minmax(0, 1fr)`, jamais `1fr` seul.

@@ -1,0 +1,205 @@
+---
+// La carte complète, recopiée de la carte papier du 8 décembre 2026.
+// Structure et ergonomie reprises d'un bistrot de référence (pastilles
+// collantes, lignes « nom ····· prix »), textes et mise en page à nous.
+// Aucun prix n'est écrit ici : tout vient de carte.ts et vins.ts.
+import Base from '../layouts/Base.astro';
+import Icone from '../components/Icone.astro';
+import LignePlat from '../components/LignePlat.astro';
+import PastillesCarte from '../components/PastillesCarte.astro';
+import SectionCarte from '../components/SectionCarte.astro';
+import CaveCarte from '../components/CaveCarte.astro';
+import { maison } from '../data/maison';
+import { menuDuMidi, entrees, aPartager, plats, desserts, origineViandeBovine, dateDeLaCarte, prixLisible } from '../data/carte';
+import { ficheCarte } from '../data/donnees-structurees';
+
+// Les deux prix du menu du midi pour la description (16 € et 22 €).
+const [prixFormuleSimple, prixFormuleComplete] = menuDuMidi.formules.map((formule) => prixLisible(formule.prix));
+const description =
+  `Le menu du midi à ${prixFormuleSimple} € et ${prixFormuleComplete} €, le couscous, le tajine, ` +
+  'la côte de bœuf pour deux et la cave des Canailles, bistrot à Bègles. Prix en euros, service compris.';
+
+// L'ordre des pastilles est celui de la page. `id` = ancre de la section.
+const pastilles = [
+  { id: 'menu-du-midi', libelle: 'Menu du midi' },
+  { id: 'entrees', libelle: 'Entrées' },
+  { id: 'a-partager', libelle: 'À partager' },
+  { id: 'plats', libelle: 'Plats' },
+  { id: 'desserts', libelle: 'Desserts' },
+  { id: 'vins', libelle: 'Vins' },
+];
+---
+
+<Base
+  titre="La carte — Les Canailles, bistrot à Bègles"
+  description={description}
+  donneesStructurees={Astro.site ? ficheCarte(Astro.site) : undefined}
+>
+  <main class="carte" id="top">
+    <header class="intro page">
+      <p class="surtitre">Les Canailles · Bègles</p>
+      <h1>La carte</h1>
+      <p class="intro__texte">
+        Prix en euros, service compris. Le menu du midi, des plats de bistrot et une cave à découvrir.
+      </p>
+      <div class="intro__boutons">
+        <a class="bouton bouton--plein" href={maison.zenchef.lien} data-reserver>
+          <Icone nom="reserver" />
+          Réserver
+        </a>
+        <a class="bouton bouton--contour" href={maison.telephone.lien}>
+          <Icone nom="telephone" />
+          Appeler
+        </a>
+      </div>
+    </header>
+
+    <PastillesCarte pastilles={pastilles} />
+
+    <div class="sections page">
+      {/* Le menu du midi, mis en avant dans un encadré. Pas de data-apparait
+           sur les sections de cette page : le décalage de l'animation fausserait
+           la position d'arrivée des ancres des pastilles. */}
+      <section class="menu-du-midi" id="menu-du-midi" aria-labelledby="menu-du-midi-titre">
+        <h2 id="menu-du-midi-titre">Menu du midi</h2>
+        <p class="menu-du-midi__quand">{menuDuMidi.quand}</p>
+        <ul class="menu-du-midi__formules">
+          {menuDuMidi.formules.map((formule) => <LignePlat nom={formule.composition} prix={formule.prix} />)}
+        </ul>
+      </section>
+
+      <SectionCarte id="entrees" titre="Entrées" plats={entrees} />
+      <SectionCarte id="a-partager" titre="À partager" precision="Ou pas !!" plats={aPartager} />
+      <SectionCarte id="plats" titre="Plats" plats={plats} />
+      <SectionCarte id="desserts" titre="Desserts" plats={desserts} />
+
+      <CaveCarte />
+
+      <footer class="pied-de-carte">
+        <p>Origine de la viande bovine : {origineViandeBovine}</p>
+        <p>Liste des allergènes disponible sur demande</p>
+        <p>Carte du {dateDeLaCarte}</p>
+
+        <div class="pied-de-carte__rappel">
+          <p class="pied-de-carte__invitation">On vous garde une table&nbsp;?</p>
+          <div class="intro__boutons">
+            <a class="bouton bouton--plein" href={maison.zenchef.lien} data-reserver>
+              <Icone nom="reserver" />
+              Réserver
+            </a>
+            <a class="bouton bouton--contour" href={maison.telephone.lien}>
+              <Icone nom="telephone" />
+              Appeler
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .carte {
+    /* Hauteur de la rangée de pastilles collante : une pastille de
+       2,75 rem plus son espacement. Les sections s'en servent pour que
+       leur titre ne finisse pas dessous quand on arrive par une ancre. */
+    --pastilles-h: calc(var(--control-h-sm) + 2 * var(--space-xs) + var(--rule-thin));
+    /* Une seule colonne de lecture, centrée, pour tout ce qui est sous l'en-tête. */
+    --colonne: calc(var(--measure) * 1.5);
+    padding-bottom: var(--space-3xl);
+  }
+
+  /* ----- Introduction ----- */
+
+  .intro {
+    max-width: var(--colonne);
+    padding-block: calc(var(--bar-h) + var(--space-2xl)) var(--space-xl);
+  }
+
+  .intro h1 {
+    margin-top: var(--space-2xs);
+    font-size: var(--text-4xl);
+  }
+
+  .intro__texte {
+    max-width: var(--measure);
+    margin-top: var(--space-md);
+    font-size: var(--text-lg);
+  }
+
+  .intro__boutons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-lg);
+  }
+
+  /* ----- Corps de la carte ----- */
+
+  .sections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xl);
+    max-width: var(--colonne);
+    padding-top: var(--space-xl);
+  }
+
+  /* ----- Menu du midi ----- */
+
+  .menu-du-midi {
+    padding: var(--space-lg);
+    border: 2px solid var(--color-rouge);
+    border-radius: var(--radius-md);
+    background: var(--color-paper-deep);
+    scroll-margin-top: var(--pastilles-h);
+  }
+
+  .menu-du-midi h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .menu-du-midi__quand {
+    margin-top: var(--space-3xs);
+    color: var(--color-ink-soft);
+  }
+
+  .menu-du-midi__formules {
+    display: grid;
+    gap: var(--space-md);
+    margin-top: var(--space-md);
+  }
+
+  /* ----- Pied de carte ----- */
+
+  .pied-de-carte {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-top: var(--space-lg);
+    border-top: var(--rule-thin) solid var(--color-rule-strong);
+    font-size: var(--text-sm);
+    color: var(--color-ink-soft);
+  }
+
+  .pied-de-carte__rappel {
+    margin-top: var(--space-lg);
+    color: var(--color-ink);
+  }
+
+  .pied-de-carte__invitation {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-strong);
+    color: var(--color-rouge);
+  }
+
+  @media (max-width: 47.99rem) {
+    /* La place de la barre d'actions fixe est déjà réservée sur <body>
+       par BarreActions.astro : on ne la rajoute pas ici. */
+    .menu-du-midi {
+      padding: var(--space-md);
+    }
+
+    .carte {
+      padding-bottom: var(--space-2xl);
+    }
+  }
+</style>

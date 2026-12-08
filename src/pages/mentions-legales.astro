@@ -1,11 +1,10 @@
 ---
 // Mentions légales exigées par la loi pour la confiance dans l'économie
 // numérique (LCEN, art. 6). Le site ne dépose aucun cookie et ne mesure
-// pas l'audience : il n'y a donc ni bandeau ni politique de cookies.
+// pas l'audience : il n'y a donc ni bandeau ni politique de cookies. Le
+// module Zenchef, chargé seulement au survol ou au clic d'un bouton « Réserver », a ses traceurs
+// Google coupés (voir ModuleZenchef.astro).
 import Base from '../layouts/Base.astro';
-import EnTete from '../components/EnTete.astro';
-import PiedDePage from '../components/PiedDePage.astro';
-import BarreAppel from '../components/BarreAppel.astro';
 import { maison, societe } from '../data/maison';
 ---
 
@@ -14,7 +13,6 @@ import { maison, societe } from '../data/maison';
   description="Éditeur, hébergeur et données personnelles du site des Canailles, bistrot à Bègles."
   indexer={false}
 >
-  <EnTete />
   <main class="legal page">
     <h1>Mentions légales</h1>
 
@@ -42,8 +40,15 @@ import { maison, societe } from '../data/maison';
     <section>
       <h2>Données personnelles et cookies</h2>
       <p>
-        Ce site ne dépose aucun cookie, ne mesure pas l’audience et ne collecte aucune donnée personnelle&nbsp;: il
-        n’y a ni formulaire ni compte. Les réservations se font par téléphone.
+        Ce site ne dépose aucun cookie et ne mesure pas l’audience. Il n’y a ni formulaire ni compte à créer.
+      </p>
+      <p>
+        La réservation en ligne est assurée par Zenchef (Zenchef SAS, 63 avenue de Villiers, 75017 Paris), dont
+        le module ne se charge qu’au moment où vous vous apprêtez à cliquer sur «&nbsp;Réserver&nbsp;». Les informations que vous y saisissez (nom, téléphone,
+        e-mail, date et nombre de couverts) servent uniquement à gérer votre réservation et sont traitées par
+        Zenchef pour le compte du restaurant, selon sa
+        <a href="https://www.zenchef.com/fr/privacy-policy" rel="noopener">politique de confidentialité</a>.
+        Vous pouvez aussi réserver par téléphone, au <a href={maison.telephone.lien}>{maison.telephone.affiche}</a>.
       </p>
       <p>
         Les boutons «&nbsp;Itinéraire&nbsp;» et «&nbsp;Instagram&nbsp;» ouvrent des services tiers (Google Maps,
@@ -64,8 +69,6 @@ import { maison, societe } from '../data/maison';
       <p>L’abus d’alcool est dangereux pour la santé, à consommer avec modération.</p>
     </section>
   </main>
-  <PiedDePage />
-  <BarreAppel />
 </Base>
 
 <style>
@@ -73,7 +76,7 @@ import { maison, societe } from '../data/maison';
     display: grid;
     gap: var(--space-xl);
     max-width: 44rem;
-    padding-block: calc(var(--banner-h) + var(--bar-h) + var(--space-2xl)) var(--space-3xl);
+    padding-block: calc(var(--bar-h) + var(--space-2xl)) var(--space-3xl);
   }
 
   .legal h1 {

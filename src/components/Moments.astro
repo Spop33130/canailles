@@ -1,0 +1,176 @@
+---
+// Trois moments de la journée aux Canailles, en trois cartes avec photo.
+// Les heures et les prix sont lus dans maison.ts et carte.ts : si
+// l'ouverture du samedi ou le prix du menu change, les cartes suivent.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import comptoir from '../assets/photos/02-comptoir.jpg';
+import platRoti from '../assets/photos/03-plat-viande-rotie.jpg';
+import assiette from '../assets/photos/05-assiette-grillee.jpg';
+import { horaires, heureLisible } from '../data/maison';
+import { menuDuMidi, plats, estDecline, prixLisible } from '../data/carte';
+
+const jour = (nom: string) => horaires.find((h) => h.jour === nom)?.creneau;
+const lundi = jour('Lundi');
+const samedi = jour('Samedi');
+const jeudi = jour('Jeudi');
+
+const [formuleCourte, formuleComplete] = menuDuMidi.formules;
+const platDuJour = plats.find((p) => !estDecline(p) && p.nom === 'Plat du jour');
+const prixPlatDuJour = platDuJour && !estDecline(platDuJour) ? platDuJour.prix : null;
+
+type Moment = {
+  titre: string;
+  texte: string;
+  repere: string;
+  lien?: { href: string; texte: string };
+  photo: ImageMetadata;
+  alt: string;
+};
+
+const moments: Moment[] = [
+  {
+    titre: 'Le matin',
+    texte: 'Le café au comptoir, le temps de dire bonjour avant que la journée commence.',
+    repere: `En semaine dès ${heureLisible(lundi!.ouvre)} · le samedi dès ${heureLisible(samedi!.ouvre)}`,
+    photo: comptoir,
+    alt: 'Le comptoir en bois des Canailles, verres et bouteilles alignés sur les étagères.',
+  },
+  {
+    titre: 'Le midi',
+    texte:
+      `Le menu du midi à ${prixLisible(formuleCourte.prix)} € : entrée et plat du jour, ou plat et dessert. ` +
+      `${prixLisible(formuleComplete.prix)} € avec les trois et un verre de vin.` +
+      (prixPlatDuJour ? ` Le plat du jour seul, ${prixLisible(prixPlatDuJour)} €.` : ''),
+    repere: menuDuMidi.quand,
+    lien: { href: '/la-carte#menu-du-midi', texte: 'Voir la carte' },
+    photo: platRoti,
+    alt: 'Pièce de viande rôtie nappée de sauce, pommes de terre sautées et salade, avec un verre de vin rouge.',
+  },
+  {
+    titre: 'Le jeudi soir',
+    texte: 'Le jeudi, on ne ferme pas à l’heure du dîner : l’apéro s’étire et la cave a de quoi suivre.',
+    repere: `Jeudi jusqu’à ${heureLisible(jeudi!.ferme)}`,
+    lien: { href: '/la-carte#vins', texte: 'Voir les vins' },
+    photo: assiette,
+    alt: 'Assiette grillée, tomates, oignons et herbes fraîches dans un filet d’huile d’olive.',
+  },
+];
+---
+
+<section class="moments" aria-labelledby="moments-titre">
+  <div class="page">
+    <header class="moments__tete" data-apparait>
+      <p class="surtitre">Trois moments</p>
+      <h2 id="moments-titre">Du premier café au jeudi soir</h2>
+    </header>
+
+    <ul class="moments__liste">
+      {
+        moments.map((moment) => (
+          <li class="moment" data-apparait>
+            <Picture
+              class="moment__photo"
+              src={moment.photo}
+              formats={['avif', 'webp']}
+              widths={[480, 800]}
+              sizes="(max-width: 48rem) 100vw, 33vw"
+              alt={moment.alt}
+            />
+            <div class="moment__texte">
+              <h3>{moment.titre}</h3>
+              <p>{moment.texte}</p>
+              <p class="moment__repere">{moment.repere}</p>
+              {moment.lien && (
+                <a class="lien-fleche" href={moment.lien.href}>
+                  {moment.lien.texte}
+                </a>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .moments {
+    padding-block: var(--space-2xl) var(--space-3xl);
+  }
+
+  .moments__tete {
+    display: grid;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-xl);
+  }
+
+  .moments__tete h2 {
+    font-size: var(--text-4xl);
+  }
+
+  .moments__liste {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+
+  .moment {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    border: 2px solid var(--color-rouge);
+    border-radius: var(--radius-md);
+    background: var(--color-paper);
+  }
+
+  /* Les cartes apparaissent l'une après l'autre. */
+  .moment:nth-child(2) {
+    transition-delay: 120ms;
+  }
+
+  .moment:nth-child(3) {
+    transition-delay: 240ms;
+  }
+
+  .moment :global(.moment__photo) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-bottom: 2px solid var(--color-rouge);
+  }
+
+  .moment__texte {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-xs);
+    padding: var(--space-md) var(--space-md) var(--space-lg);
+  }
+
+  .moment h3 {
+    font-size: var(--text-xl);
+    font-style: italic;
+  }
+
+  .moment__repere {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-strong);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-rouge);
+  }
+
+  @media (max-width: 63.99rem) {
+    .moments__liste {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 36rem;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .moments {
+      padding-block: var(--space-xl) var(--space-2xl);
+    }
+  }
+</style>

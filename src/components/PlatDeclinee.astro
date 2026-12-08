@@ -1,0 +1,46 @@
+---
+// Un plat qui existe en plusieurs versions, chacune à son prix (le
+// couscous). Le nom du plat sert d'intitulé, puis une ligne par version.
+import LignePlat from './LignePlat.astro';
+import type { PlatDecline } from '../data/carte';
+
+interface Props {
+  plat: PlatDecline;
+}
+
+const { plat } = Astro.props;
+
+// « Végétarien » dans le nom de la version dit déjà tout : pas la peine
+// d'ajouter l'étiquette à côté.
+const etiquetteUtile = (version: PlatDecline['variantes'][number]) =>
+  Boolean(version.vegetarien) && !/végétarien/i.test(version.nom);
+
+// Un id propre à chaque plat, pour relier l'intitulé à sa liste.
+const idIntitule = `declinee-${plat.nom.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+---
+
+<li class="declinee">
+  <p class="declinee__nom" id={idIntitule}>{plat.nom}</p>
+  <ul class="declinee__versions" aria-labelledby={idIntitule}>
+    {
+      plat.variantes.map((version) => (
+        <LignePlat nom={version.nom} prix={version.prix} vegetarien={etiquetteUtile(version)} />
+      ))
+    }
+  </ul>
+</li>
+
+<style>
+  .declinee__nom {
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  .declinee__versions {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-2xs);
+    padding-left: var(--space-md);
+    border-left: 2px solid var(--color-rule);
+  }
+</style>

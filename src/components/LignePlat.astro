@@ -1,29 +1,40 @@
 ---
-// Une ligne de carte : le nom, des pointillés, le prix. Les pointillés
-// s'étirent pour aligner tous les prix sur la même colonne, comme sur
-// une vraie carte de bistrot.
+// Une ligne de carte : « nom ····· prix € », avec en petit dessous la
+// ligne de détail et le poids ou le nombre de pièces. Les pointillés
+// s'étirent pour que tous les prix tombent dans la même colonne, comme
+// sur l'ardoise.
 import { prixLisible } from '../data/carte';
 
 interface Props {
   nom: string;
-  precision?: string;
+  // Ce qui accompagne le plat, tel qu'écrit sur la carte papier.
+  detail?: string;
+  // « 400 g », « 4 pièces » : collé à la suite du détail.
+  quantite?: string;
   prix: number;
+  vegetarien?: boolean;
 }
 
-const { nom, precision, prix } = Astro.props;
+const { nom, detail, quantite, prix, vegetarien = false } = Astro.props;
+
+// Détail et quantité tiennent sur une seule ligne grise sous le nom.
+const sousLeNom = [detail, quantite].filter(Boolean).join(' · ');
 ---
 
 <li class="ligne">
-  <span class="ligne__nom">
-    {nom}
-    {precision && <small>{precision}</small>}
-  </span>
-  <span class="ligne__pointilles" aria-hidden="true"></span>
-  <span class="ligne__prix">{prixLisible(prix)}&nbsp;€</span>
+  <div class="ligne__tete">
+    <span class="ligne__nom">
+      {nom}
+      {vegetarien && <span class="ligne__etiquette">Végétarien</span>}
+    </span>
+    <span class="ligne__pointilles" aria-hidden="true"></span>
+    <span class="ligne__prix">{prixLisible(prix)}&nbsp;€</span>
+  </div>
+  {sousLeNom && <p class="ligne__detail">{sousLeNom}</p>}
 </li>
 
 <style>
-  .ligne {
+  .ligne__tete {
     display: flex;
     align-items: baseline;
     gap: var(--space-2xs);
@@ -35,11 +46,21 @@ const { nom, precision, prix } = Astro.props;
     min-width: 0;
   }
 
-  .ligne__nom small {
-    margin-left: var(--space-3xs);
-    font-size: var(--text-sm);
-    opacity: 0.75;
+  /* La pastille ne se coupe jamais en deux lignes, mais elle peut passer
+     à la ligne avec le nom si l'écran est étroit. */
+  .ligne__etiquette {
+    display: inline-block;
+    margin-left: var(--space-2xs);
+    padding: 0 var(--space-2xs);
+    border: var(--rule-thin) solid var(--color-rule-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-strong);
+    line-height: var(--leading-body);
+    letter-spacing: 0.04em;
+    color: var(--color-rouge);
     white-space: nowrap;
+    vertical-align: 0.1em;
   }
 
   .ligne__pointilles {
@@ -51,7 +72,17 @@ const { nom, precision, prix } = Astro.props;
 
   .ligne__prix {
     flex: none;
-    font-weight: 600;
+    font-weight: var(--weight-strong);
+    color: var(--color-rouge);
     font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .ligne__detail {
+    margin-top: var(--space-3xs);
+    /* Le prix à droite a sa colonne : le détail ne passe pas dessous. */
+    padding-right: var(--space-xl);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+    color: var(--color-ink-soft);
   }
 </style>

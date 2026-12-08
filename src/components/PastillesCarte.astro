@@ -1,0 +1,154 @@
+---
+// La rangée de pastilles qui reste collée sous l'en-tête pendant qu'on
+// descend la carte. Sans JavaScript, ce sont de simples ancres. Avec, la
+// pastille de la section à l'écran passe en plein rouge et la rangée
+// (qui défile sur téléphone) se recale pour la montrer.
+interface Props {
+  // `id` est celui de la section visée, `libelle` ce qu'on lit sur la pastille.
+  pastilles: { id: string; libelle: string }[];
+}
+
+const { pastilles } = Astro.props;
+---
+
+<nav class="pastilles" aria-label="Sections de la carte" data-pastilles>
+  <ul class="pastilles__liste">
+    {
+      pastilles.map(({ id, libelle }) => (
+        <li>
+          <a href={`#${id}`}>{libelle}</a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .pastilles {
+    position: sticky;
+    top: var(--bar-h);
+    z-index: 20;
+    overflow-x: auto;
+    background: var(--color-paper);
+    border-bottom: var(--rule-thin) solid var(--color-rule);
+    /* Sur téléphone la rangée défile du doigt, sans barre apparente. */
+    scrollbar-width: none;
+  }
+
+  .pastilles::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* width: max-content + min-width: 100% : la liste tient dans l'écran et
+     reste centrée quand il y a la place, ou déborde et fait défiler la
+     rangée quand il n'y en a pas. */
+  .pastilles__liste {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2xs);
+    width: max-content;
+    min-width: 100%;
+    padding: var(--space-xs) var(--gutter);
+  }
+
+  .pastilles a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h-sm);
+    padding: var(--space-2xs) var(--space-md);
+    border: var(--rule-thin) solid var(--color-rule-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+    line-height: 1;
+    color: var(--color-rouge);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .pastilles a:hover {
+    background: var(--color-paper-deep);
+  }
+
+  .pastilles a[aria-current],
+  .pastilles a[aria-current]:hover {
+    background: var(--color-rouge);
+    border-color: var(--color-rouge);
+    color: var(--color-on-rouge);
+  }
+</style>
+
+<script>
+  // Surligne la pastille de la section qui occupe le haut de l'écran.
+  const rangee = document.querySelector<HTMLElement>('[data-pastilles]');
+
+  if (rangee) {
+    const liens = [...rangee.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+    const sections = liens
+      .map((lien) => document.getElementById(lien.hash.slice(1)))
+      .filter((section): section is HTMLElement => section !== null);
+    const reduireMouvement = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // La section « courante » est celle qui coupe une ligne tracée un peu
+    // sous l'en-tête et la rangée collés (le titre d'une section atteinte
+    // par une ancre se pose 1 rem sous la rangée, donc la ligne est dedans).
+    const margeSousLaRangee = 32;
+    const sousLesBarres = () => parseFloat(getComputedStyle(rangee).top) + rangee.offsetHeight + margeSousLaRangee;
+    const visibles = new Set<HTMLElement>();
+
+    const marquerCourante = (section: HTMLElement | undefined) => {
+      liens.forEach((lien) => {
+        const estCourante = section !== undefined && lien.hash === `#${section.id}`;
+        if (estCourante) {
+          lien.setAttribute('aria-current', 'location');
+          // On recentre la rangée à la main : scrollIntoView ferait aussi
+          // bouger la page.
+          const decalage =
+            lien.getBoundingClientRect().left - rangee.getBoundingClientRect().left + rangee.scrollLeft;
+          rangee.scrollTo({
+            left: decalage - (rangee.clientWidth - lien.offsetWidth) / 2,
+            behavior: reduireMouvement ? 'auto' : 'smooth',
+          });
+        } else {
+          lien.removeAttribute('aria-current');
+        }
+      });
+    };
+
+    // L'observateur ne regarde qu'une bande de 1 px à la hauteur de la ligne :
+    // on le refait quand la fenêtre change de taille, sa marge dépend de
+    // la hauteur de l'écran.
+    let observateur: IntersectionObserver | undefined;
+
+    function observer() {
+      observateur?.disconnect();
+      visibles.clear();
+      const ligne = sousLesBarres();
+      observateur = new IntersectionObserver(
+        (entrees) => {
+          entrees.forEach((entree) => {
+            const section = entree.target as HTMLElement;
+            if (entree.isIntersecting) visibles.add(section);
+            else visibles.delete(section);
+          });
+          // Entre deux sections la ligne tombe dans le vide : on laisse
+          // alors allumée la dernière pastille (c'est aussi le cas dans
+          // le pied de carte). Seule exception, quand on remonte au-dessus
+          // de la première section : plus aucune pastille ne s'applique.
+          const courante = sections.find((section) => visibles.has(section));
+          if (courante) marquerCourante(courante);
+          else if (sections[0].getBoundingClientRect().top > ligne) marquerCourante(undefined);
+        },
+        { rootMargin: `-${ligne}px 0px -${Math.max(innerHeight - ligne - 1, 0)}px 0px` },
+      );
+      sections.forEach((section) => observateur!.observe(section));
+    }
+
+    observer();
+    addEventListener('resize', observer);
+  }
+</script>

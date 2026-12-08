@@ -1,86 +1,105 @@
-// La carte, recopiée de l'ardoise « Menu Les Canailles » transmise par le
-// client en septembre 2026. Les prix sont en euros, service compris.
-// Quand la carte papier change, c'est ce fichier et lui seul qu'on retouche.
+// La carte, recopiée de la carte papier remise par le patron le
+// 8 décembre 2026. Prix en euros, service compris. Quand la carte papier
+// change, c'est ce fichier (et vins.ts pour la cave) qu'on retouche, et
+// rien d'autre : la page carte, l'accueil et le JSON-LD en dépendent.
+//
+// Seule liberté prise avec la carte papier : l'orthographe (« Irish
+// coffee », « grattons », accents). Aucun plat ni prix n'est ajouté.
 
-export type Plat = { nom: string; precision?: string; prix: number };
+export type Plat = {
+  nom: string;
+  // La ligne en petit sous le nom, telle qu'écrite sur la carte.
+  detail?: string;
+  // Poids ou nombre de pièces, quand la carte le précise.
+  quantite?: string;
+  prix: number;
+  vegetarien?: boolean;
+};
 
-export const menuDuJour = {
-  prix: 15,
-  quand: 'En semaine, le midi',
-  entrees: ['Œufs mayonnaise', 'Rillettes d’oie', 'Filet de hareng'],
-  desserts: ['Flan pâtissier', 'Riz au lait', 'Panna cotta'],
+// Un plat qui se décline selon la garniture, chaque version à son prix.
+export type PlatDecline = {
+  nom: string;
+  variantes: { nom: string; prix: number; vegetarien?: boolean }[];
+};
+
+export const menuDuMidi = {
+  quand: 'Le midi, sauf le week-end et les jours fériés',
+  formules: [
+    { composition: 'Entrée + plat du jour, ou plat du jour + dessert', prix: 16 },
+    { composition: 'Entrée + plat du jour + dessert + 1 verre de vin', prix: 22 },
+  ],
 };
 
 export const entrees: Plat[] = [
-  { nom: 'Œufs mayonnaise', prix: 4 },
-  { nom: 'Rémoulade au saumon fumé', prix: 5 },
-  { nom: 'Caviar d’aubergine', prix: 5 },
-  { nom: 'Filet de hareng', prix: 4 },
-  { nom: 'Graton bordelais', prix: 6 },
-  { nom: 'Rillettes d’oie', prix: 4 },
-  { nom: 'Samoussas veggie', precision: 'par quatre', prix: 6 },
+  { nom: 'Œuf mayonnaise', detail: 'Pickles d’oignon rouge', prix: 4 },
+  { nom: 'Velouté de légumes', detail: 'Légumes de saison', prix: 4 },
+  { nom: 'Tortilla des Canailles', detail: 'Oignon confit', prix: 4 },
+  { nom: 'Poireaux vinaigrette', detail: 'Pickles d’oignon rouge', prix: 4 },
 ];
 
-export const plats: Plat[] = [
-  { nom: 'Plat du jour', prix: 11 },
-  { nom: 'Entrecôte', precision: '430 g', prix: 26 },
-  { nom: 'Brochettes de saumon', prix: 19 },
-  { nom: 'Côte de veau', precision: '350 g', prix: 21 },
-  { nom: 'Magret de canard', precision: 'plus de 400 g', prix: 24 },
-  { nom: 'Dorade entière', prix: 21 },
-  { nom: 'Salade du moment', prix: 14 },
-  { nom: 'Brochettes de crevettes', prix: 20 },
+// L'encadré « À partager (ou pas !!) » de la carte papier.
+export const aPartager: Plat[] = [
+  { nom: 'Grattons bordelais', prix: 7 },
+  { nom: 'Samoussas veggie', quantite: '4 pièces', prix: 6, vegetarien: true },
+  { nom: 'Camembert rôti', prix: 8 },
 ];
 
-// Les spécialités de la cheffe. Tajine et couscous se déclinent selon la
-// garniture ; l'épaule de porcelet n'a qu'un prix, donc pas de variantes.
-export type Specialite =
-  | { nom: string; precision?: string; prix: number }
-  | { nom: string; precision?: string; variantes: Plat[] };
-
-export const specialites: Specialite[] = [
-  { nom: 'Épaule de porcelet', precision: '450 g', prix: 20 },
+// Même ordre que la carte papier : la colonne de gauche, puis celle de droite.
+export const plats: (Plat | PlatDecline)[] = [
+  { nom: 'Parmentier de canard', detail: 'Salade verte', prix: 17 },
+  { nom: 'Poisson du moment', detail: 'Riz safrané', prix: 20 },
+  { nom: 'Entrecôte', detail: 'Frites maison, salade', quantite: '400 g', prix: 24 },
+  { nom: 'Poulpe des Canailles', detail: 'Pommes vapeur, tomates, sauce vierge', prix: 25 },
   {
-    nom: 'Tajine',
-    variantes: [
-      { nom: 'Végétarien', prix: 13 },
-      { nom: 'Poulet', prix: 18 },
-      { nom: 'Morue', prix: 19 },
-      { nom: 'Agneau', prix: 22 },
-    ],
+    nom: 'Plat du jour',
+    detail: 'Cuisine du jour, produits frais. Sauf le week-end et les jours fériés',
+    prix: 13,
   },
   {
     nom: 'Couscous',
     variantes: [
-      { nom: 'Végétarien', prix: 14 },
+      { nom: 'Végétarien', prix: 14, vegetarien: true },
       { nom: 'Poulet', prix: 18 },
       { nom: 'Agneau', prix: 22 },
       { nom: 'Trois viandes', prix: 25 },
     ],
   },
+  {
+    nom: 'Tajine végétarien',
+    detail: 'Pommes de terre, carottes et légumes de saison',
+    prix: 14,
+    vegetarien: true,
+  },
+  { nom: 'Épaule de porcelet', detail: 'Purée maison, salade', quantite: '450 g', prix: 23 },
+  { nom: 'Côte de bœuf pour deux', detail: 'Frites maison, salade', quantite: '1,1 kg', prix: 68 },
+  {
+    nom: 'Daube niçoise',
+    detail: 'Collier de bœuf, carottes, concentré de tomates, pommes de terre, vin rouge',
+    prix: 17,
+  },
 ];
 
 export const desserts: Plat[] = [
-  { nom: 'Flan pâtissier', prix: 4 },
   { nom: 'Riz au lait', prix: 4 },
-  { nom: 'Tarte fine à la pomme', prix: 4 },
-  { nom: 'Mousse au chocolat', prix: 5 },
-  { nom: 'Panna cotta', prix: 5 },
+  { nom: 'Tiramisu', prix: 6 },
+  { nom: 'Flan pâtissier', prix: 4 },
+  { nom: 'Panna cotta', prix: 4 },
+  { nom: 'Baba au rhum', prix: 7 },
+  { nom: 'Gâteau au chocolat', prix: 6 },
   { nom: 'Assiette de fromages', prix: 6 },
+  { nom: 'Café arrosé', detail: 'Irish coffee, Colonel ou Williamine', prix: 9 },
 ];
 
-export const boules = {
-  prix: 2.5,
-  sorbets: ['fraise', 'citron', 'poire', 'mangue'],
-  glaces: ['rhum raisin', 'chocolat', 'vanille', 'caramel beurre salé'],
-};
+// Date de la carte papier recopiée ici, affichée en bas de la page carte.
+export const dateDeLaCarte = '8 décembre 2026';
 
-export const cafesArroses = {
-  prix: 9,
-  noms: ['Colonel', 'Williamine', 'Irish coffee', 'French coffee', 'Jamaican coffee'],
-};
+// Mention obligatoire en restauration (décret du 17 décembre 2002) :
+// l'origine de la viande bovine, recopiée du bas de la carte papier.
+export const origineViandeBovine = 'Europe';
 
-// 4 → « 4 », 2.5 → « 2,50 » : les centimes n'apparaissent que s'il y en a.
+export const estDecline = (plat: Plat | PlatDecline): plat is PlatDecline => 'variantes' in plat;
+
+// 4 → « 4 », 3.5 → « 3,50 » : les centimes n'apparaissent que s'il y en a.
 export function prixLisible(prix: number): string {
   return Number.isInteger(prix)
     ? String(prix)

@@ -1,0 +1,149 @@
+---
+// « Bon à savoir » : les questions qu'on pose au téléphone ou à Google
+// avant de venir. Écrites comme des questions, parce que c'est ainsi
+// qu'on les tape (et qu'on les pose aux assistants IA), avec une réponse
+// courte qui se comprend sans le reste de la page.
+//
+// Les réponses se calculent depuis maison.ts, carte.ts et vins.ts : si un
+// horaire ou un prix change, elles suivent. Aucune question sur le
+// stationnement, les groupes ou les moyens de paiement tant que le patron
+// ne les a pas confirmés.
+import { maison, horaires, heureLisible } from '../data/maison';
+import { menuDuMidi, entrees, aPartager, plats, desserts, estDecline, prixLisible } from '../data/carte';
+import { cave } from '../data/vins';
+
+// Heure de fermeture la plus courante, puis les jours qui font exception.
+const ouverts = horaires.filter((h) => h.creneau);
+const frequences = new Map<string, number>();
+ouverts.forEach((h) => frequences.set(h.creneau!.ferme, (frequences.get(h.creneau!.ferme) ?? 0) + 1));
+const fermetureHabituelle = [...frequences].sort((a, b) => b[1] - a[1])[0][0];
+const tardifs = ouverts.filter((h) => h.creneau!.ferme !== fermetureHabituelle);
+const joursFermes = horaires.filter((h) => !h.creneau).map((h) => h.jour.toLowerCase());
+
+const exceptions = tardifs
+  .map((h) => `le ${h.jour.toLowerCase()}, où l’on reste jusqu’à ${heureLisible(h.creneau!.ferme)}`)
+  .join(' ; ');
+const soirEtDimanche =
+  `On ferme à ${heureLisible(fermetureHabituelle)}` +
+  (exceptions ? `, sauf ${exceptions}` : '') +
+  '.' +
+  (joursFermes.length ? ` Fermé le ${joursFermes.join(' et le ')}.` : '');
+
+// Seuls les plats que la carte marque elle-même comme végétariens.
+const platsVegetariens = [
+  ...[...entrees, ...aPartager, ...desserts].filter((p) => p.vegetarien).map((p) => p.nom.toLowerCase()),
+  ...plats.flatMap((p) =>
+    estDecline(p)
+      ? p.variantes.filter((v) => v.vegetarien).map((v) => `${p.nom.toLowerCase()} ${v.nom.toLowerCase()}`)
+      : p.vegetarien
+        ? [p.nom.toLowerCase()]
+        : [],
+  ),
+];
+
+// Le vin au verre : combien de références et à partir de quel prix.
+const auVerre = cave.flatMap((famille) => famille.vins).filter((vin) => vin.verre !== undefined);
+const verreLeMoinsCher = Math.min(...auVerre.map((vin) => vin.verre!));
+
+const [formuleCourte, formuleComplete] = menuDuMidi.formules;
+
+const questions = [
+  {
+    question: 'Comment réserver une table ?',
+    reponse: `En ligne, avec le bouton « Réserver » de ce site, ou par téléphone au ${maison.telephone.affiche}. Pour le soir même ou une grande tablée, le téléphone est le plus simple.`,
+  },
+  {
+    question: 'Le menu du midi, c’est quand et combien ?',
+    reponse: `${menuDuMidi.quand}. ${prixLisible(formuleCourte.prix)} € pour une entrée et le plat du jour, ou le plat du jour et un dessert ; ${prixLisible(formuleComplete.prix)} € pour entrée, plat, dessert et un verre de vin.`,
+  },
+  {
+    question: 'Êtes-vous ouverts le soir et le dimanche ?',
+    reponse: soirEtDimanche,
+  },
+  {
+    question: 'Y a-t-il des plats végétariens ?',
+    reponse: `Oui, toute l’année à la carte : ${platsVegetariens.join(', ')}.`,
+  },
+  {
+    question: 'Peut-on boire du vin au verre ?',
+    reponse: `Oui, ${auVerre.length} vins sont servis au verre (15 cl), à partir de ${prixLisible(verreLeMoinsCher)} €. La cave complète est sur la page carte.`,
+  },
+  {
+    question: 'Peut-on manger dehors ?',
+    reponse: 'Oui, dans le patio ouvert toute l’année ou en terrasse, côté Bègles ou côté Bordeaux.',
+  },
+  {
+    question: 'Et les allergies ?',
+    reponse: 'La liste des allergènes est disponible sur demande : dites-le en commandant, l’équipe vous indique ce que contient chaque plat.',
+  },
+];
+---
+
+<section class="savoir page" id="bon-a-savoir" aria-labelledby="savoir-titre">
+  <div class="savoir__tete" data-apparait>
+    <p class="surtitre">Questions fréquentes</p>
+    <h2 id="savoir-titre">Bon à savoir</h2>
+  </div>
+  <div class="savoir__liste" data-apparait>
+    {
+      questions.map(({ question, reponse }) => (
+        <div class="savoir__item">
+          <h3>{question}</h3>
+          <p>{reponse}</p>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .savoir {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-xl) var(--space-2xl);
+    padding-block: var(--space-2xl) var(--space-3xl);
+    border-top: var(--rule-thin) solid var(--color-rule);
+  }
+
+  .savoir__tete {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+  }
+
+  .savoir h2 {
+    font-size: var(--text-3xl);
+  }
+
+  .savoir__liste {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg) var(--space-xl);
+  }
+
+  .savoir__item {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+  }
+
+  .savoir h3 {
+    font-size: var(--text-lg);
+  }
+
+  .savoir p {
+    color: var(--color-ink-soft);
+  }
+
+  @media (max-width: 47.99rem) {
+    .savoir,
+    .savoir__liste {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .savoir {
+      gap: var(--space-lg);
+      padding-block: var(--space-xl) var(--space-2xl);
+    }
+  }
+</style>

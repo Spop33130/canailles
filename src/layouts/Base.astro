@@ -1,70 +1,53 @@
 ---
-// Squelette commun aux deux pages : balises <head>, polices auto-hébergées,
-// données structurées pour Google et feuille de style globale.
-import '@fontsource/anton/400.css';
-import '@fontsource-variable/newsreader/opsz.css';
+// Squelette commun à toutes les pages : balises <head>, police Poppins
+// auto-hébergée, en-tête, pied de page, barre d'actions mobile et module
+// de réservation Zenchef. Chaque page ne fournit que son contenu.
+import { cheminPublic } from '../lib/chemin-public';
+import '@fontsource/poppins/500.css';
+import '@fontsource/poppins/700.css';
+import '@fontsource/poppins/700-italic.css';
 import '../styles/global.css';
-import { maison, horaires } from '../data/maison';
+import EnTete from '../components/EnTete.astro';
+import PiedDePage from '../components/PiedDePage.astro';
+import BarreActions from '../components/BarreActions.astro';
+import ModuleZenchef from '../components/ModuleZenchef.astro';
+import { maison } from '../data/maison';
 
 interface Props {
   titre: string;
   description: string;
-  // Les mentions légales n'ont rien à faire dans les résultats de recherche.
+  // Les mentions légales et la page 404 n'ont rien à faire dans les
+  // résultats de recherche.
   indexer?: boolean;
+  // Le balisage schema.org propre à la page (fiche Restaurant sur
+  // l'accueil, carte complète sur la page carte).
+  donneesStructurees?: Record<string, unknown>;
+  // Vrai sur l'accueil : l'en-tête se pose sur la grande photo du haut.
+  enTeteSurPhoto?: boolean;
 }
 
-const { titre, description, indexer = true } = Astro.props;
-const canonique = new URL(Astro.url.pathname, Astro.site);
+const { titre, description, indexer = true, donneesStructurees, enTeteSurPhoto = false } = Astro.props;
+// L'adresse canonique est celle que les visiteurs et Google voient.
+const canonique = new URL(cheminPublic(Astro.url), Astro.site);
 const imagePartage = new URL('/og-canailles.jpg', Astro.site);
-
-// Fiche « Restaurant » lue par Google : adresse, téléphone, horaires.
-// Le jeudi ferme à 1 h, ce que schema.org note simplement « 01:00 ».
-const donneesStructurees = {
-  '@context': 'https://schema.org',
-  '@type': 'Restaurant',
-  name: maison.nom,
-  slogan: maison.devise,
-  url: Astro.site?.href,
-  image: imagePartage.href,
-  telephone: maison.telephone.international,
-  servesCuisine: ['Française', 'Marocaine'],
-  priceRange: '€€',
-  hasMenu: new URL('/#carte', Astro.site).href,
-  acceptsReservations: 'True',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: maison.adresse.rue,
-    postalCode: maison.adresse.codePostal,
-    addressLocality: maison.adresse.ville,
-    addressCountry: 'FR',
-  },
-  sameAs: [maison.instagram.url],
-  openingHoursSpecification: horaires
-    .filter((h) => h.creneau)
-    .map((h) => ({
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: `https://schema.org/${h.code}`,
-      opens: h.creneau!.ouvre,
-      closes: h.creneau!.ferme === '25:00' ? '01:00' : h.creneau!.ferme,
-    })),
-};
 ---
 
 <!doctype html>
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{titre}</title>
     <meta name="description" content={description} />
     {!indexer && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonique} />
     <!-- Une balise meta ne lit pas les variables CSS : c'est --color-paper en hexadécimal. -->
-    <meta name="theme-color" content="#f5f5dd" />
+    <meta name="theme-color" content="#f5f5dc" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <meta property="og:type" content="restaurant" />
+    <!-- « restaurant » n'est pas un type Open Graph reconnu : on reste sur website. -->
+    <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:site_name" content={maison.nom} />
     <meta property="og:title" content={titre} />
@@ -75,9 +58,34 @@ const donneesStructurees = {
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    {indexer && <script type="application/ld+json" set:html={JSON.stringify(donneesStructurees)} />}
+    {donneesStructurees && <script type="application/ld+json" set:html={JSON.stringify(donneesStructurees)} />}
+
+    <!-- Posée avant le premier rendu : les blocs à faire apparaître ne sont
+         cachés que si JavaScript tourne, jamais sinon. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
+    <EnTete surPhoto={enTeteSurPhoto} />
     <slot />
+    <PiedDePage />
+    <BarreActions />
+    <ModuleZenchef />
+
+    <script>
+      // Fait apparaître les blocs marqués data-apparait quand ils entrent
+      // à l'écran, une seule fois chacun.
+      const blocs = document.querySelectorAll<HTMLElement>('[data-apparait]');
+      const observateur = new IntersectionObserver(
+        (entrees) => {
+          entrees.forEach((entree) => {
+            if (!entree.isIntersecting) return;
+            entree.target.classList.add('est-visible');
+            observateur.unobserve(entree.target);
+          });
+        },
+        { rootMargin: '0px 0px -8% 0px' },
+      );
+      blocs.forEach((bloc) => observateur.observe(bloc));
+    </script>
   </body>
 </html>

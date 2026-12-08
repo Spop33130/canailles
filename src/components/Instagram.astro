@@ -1,0 +1,53 @@
+---
+// Le renvoi vers Instagram. Volontairement sans flux intégré : un widget
+// Instagram dépose des traceurs tiers et imposerait un bandeau de
+// consentement, et son jeton d'accès finit toujours par expirer.
+// Quand le patron aura envoyé ses photos, une grille de six images
+// choisies (hébergées ici, optimisées par Astro) viendra sous le texte.
+import Icone from './Icone.astro';
+import { maison } from '../data/maison';
+---
+
+<section class="instagram" aria-labelledby="instagram-titre">
+  <div class="instagram__interieur page" data-apparait>
+    <div>
+      <p class="surtitre">Instagram</p>
+      <h2 id="instagram-titre">Les éclats de rire, on les garde en photo</h2>
+    </div>
+    <a class="bouton bouton--contour" href={maison.instagram.url} rel="noopener">
+      <Icone nom="instagram" /> Suivre {maison.instagram.compte}
+    </a>
+  </div>
+</section>
+
+<style>
+  .instagram {
+    padding-block: var(--space-2xl);
+    border-top: var(--rule-thin) solid var(--color-rule);
+  }
+
+  .instagram__interieur {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-md) var(--space-xl);
+  }
+
+  .instagram__interieur > div {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .instagram h2 {
+    max-width: 18ch;
+    font-size: var(--text-3xl);
+  }
+
+  /* Le nom du compte est long : sur petit écran, le bouton peut passer
+     à la ligne plutôt que déborder. */
+  .instagram .bouton {
+    white-space: normal;
+    text-align: center;
+  }
+</style>

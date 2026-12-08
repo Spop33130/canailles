@@ -1,0 +1,49 @@
+---
+// Une section de la carte (Entrées, Plats, Desserts…) : un titre, une
+// éventuelle précision, puis les lignes. L'id sert d'ancre aux pastilles
+// collantes du haut de la page.
+import LignePlat from './LignePlat.astro';
+import PlatDeclinee from './PlatDeclinee.astro';
+import { estDecline, type Plat, type PlatDecline } from '../data/carte';
+
+interface Props {
+  id: string;
+  titre: string;
+  // La ligne sous le titre, quand la carte papier en met une (« ou pas !! »).
+  precision?: string;
+  plats: (Plat | PlatDecline)[];
+}
+
+const { id, titre, precision, plats } = Astro.props;
+---
+
+<section class="section-carte" id={id} aria-labelledby={`${id}-titre`}>
+  <h2 id={`${id}-titre`}>{titre}</h2>
+  {precision && <p class="section-carte__precision">{precision}</p>}
+  <ul class="section-carte__liste">
+    {plats.map((plat) => (estDecline(plat) ? <PlatDeclinee plat={plat} /> : <LignePlat {...plat} />))}
+  </ul>
+</section>
+
+<style>
+  .section-carte {
+    /* Le scroll-padding de global.css dégage déjà l'en-tête fixe ; il reste
+       à dégager la rangée de pastilles collante (--pastilles-h vient de la page). */
+    scroll-margin-top: var(--pastilles-h);
+  }
+
+  h2 {
+    font-size: var(--text-2xl);
+  }
+
+  .section-carte__precision {
+    margin-top: var(--space-3xs);
+    color: var(--color-ink-soft);
+  }
+
+  .section-carte__liste {
+    display: grid;
+    gap: var(--space-md);
+    margin-top: var(--space-md);
+  }
+</style>

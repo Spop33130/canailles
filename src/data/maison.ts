@@ -21,6 +21,15 @@ export const maison = {
     compte: '@lescanaillesdebegles',
     url: 'https://www.instagram.com/lescanaillesdebegles/',
   },
+  // Réservation en ligne par Zenchef (décision du patron, décembre 2026).
+  // `restaurant` est l'identifiant public du module, donné par Zenchef
+  // dans Paramètres > Widget > Intégration ; `lien` ouvre la même
+  // réservation dans un onglet, pour qui n'a pas JavaScript, et c'est
+  // aussi le lien à mettre sur la fiche Google et dans la bio Instagram.
+  zenchef: {
+    restaurant: 'rpid_X6CMA2S0',
+    lien: 'https://bookings.zenchef.com/results?rid=rpid_X6CMA2S0',
+  },
   itineraire:
     'https://www.google.com/maps/search/?api=1&query=Les%20Canailles%20246%20boulevard%20Jean-Jacques%20Bosc%2033130%20B%C3%A8gles',
   gaultMillau: 'https://fr.gaultmillau.com/fr/restaurants/les-canailles-33130',

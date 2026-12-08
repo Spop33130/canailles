@@ -1,0 +1,78 @@
+---
+// Le bandeau rouge « Réserver » de l'accueil. La réservation en ligne
+// passe en premier (Zenchef) ; le téléphone reste juste à côté, parce que
+// pour le soir même ou une grande tablée c'est encore le plus simple.
+import Icone from './Icone.astro';
+import { maison } from '../data/maison';
+---
+
+<section class="reserver" id="reserver" aria-labelledby="reserver-titre">
+  <div class="reserver__interieur page" data-apparait>
+    <p class="surtitre">Réserver</p>
+    <h2 id="reserver-titre">On vous garde une table&nbsp;?</h2>
+    <p class="reserver__texte">
+      Choisissez en ligne le jour, l’heure et le nombre de couverts. Pour ce soir ou pour une grande tablée,
+      appelez-nous plutôt.
+    </p>
+    <div class="reserver__actions">
+      <a class="bouton bouton--clair" href={maison.zenchef.lien} data-reserver>
+        <Icone nom="reserver" /> Réserver en ligne
+      </a>
+      <a class="bouton bouton--clair-contour" href={maison.telephone.lien}>
+        <Icone nom="telephone" /> Appeler le {maison.telephone.affiche}
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .reserver {
+    padding-block: var(--space-3xl);
+    background: var(--color-rouge);
+    color: var(--color-on-rouge);
+  }
+
+  .reserver__interieur {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-md);
+  }
+
+  .reserver .surtitre,
+  .reserver h2 {
+    color: inherit;
+  }
+
+  .reserver h2 {
+    max-width: 14ch;
+    font-size: var(--text-display);
+  }
+
+  .reserver__texte {
+    max-width: var(--measure);
+    font-size: var(--text-lg);
+  }
+
+  .reserver__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+  }
+
+  .reserver :focus-visible {
+    outline-color: var(--color-on-rouge);
+  }
+
+  @media (max-width: 47.99rem) {
+    .reserver {
+      padding-block: var(--space-2xl);
+    }
+
+    /* Sur téléphone, les deux boutons prennent toute la largeur. */
+    .reserver__actions,
+    .reserver__actions .bouton {
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,235 @@
+---
+// « Le lieu » : qui tient le bistrot, ce qu'on y mange, où l'on s'assoit,
+// avec deux photos en collage et un bandeau de mots qui défile.
+// Les faits viennent de la fiche Gault&Millau 2026 et de la carte ; la
+// phrase en italique est reprise d'une publication Instagram des Canailles
+// (juillet 2026) : c'est leur voix, pas la nôtre.
+import { Picture } from 'astro:assets';
+import comptoir from '../assets/photos/02-comptoir.jpg';
+import salade from '../assets/photos/04-salade-tomates.jpg';
+
+// Le bandeau : uniquement des choses vraies et visibles sur la carte ou
+// dans la salle.
+const motsCles = [
+  'Menu du midi',
+  'Couscous',
+  'Tajines',
+  'Côte de bœuf',
+  'Vins au verre',
+  'Patio',
+  'Terrasse',
+  'Jeudi jusqu’à 1 h',
+  'Maillots de l’UBB',
+];
+---
+
+<section class="lieu" id="le-lieu" aria-labelledby="lieu-titre">
+  <div class="lieu__corps page">
+    <div class="lieu__texte" data-apparait>
+      <p class="surtitre">Le lieu</p>
+      <h2 id="lieu-titre">Une mère, un fils, un bistrot</h2>
+      <p class="lieu__citation">Des tables qui vivent. Des verres qui s’entrechoquent. Des éclats de rire.</p>
+      <p>
+        Khadija et son fils Sabri ont imaginé un bistrot à la française qui vous reçoit du café du matin jusqu’à
+        l’apéritif. En cuisine, des produits frais de saison&nbsp;: une épaule de porcelet rôtie, une entrecôte de
+        400&nbsp;g, un poulpe «&nbsp;des Canailles&nbsp;», et les plats que la cheffe tient de ses origines
+        marocaines, tajines et couscous.
+      </p>
+      <p>
+        On mange sur de grandes tables familiales&nbsp;: en salle, dans le patio ouvert toute l’année, ou en
+        terrasse, côté Bègles ou côté Bordeaux. Aux murs, les maillots de l’UBB, dont une partie du staff vient
+        déjeuner le vendredi midi.
+      </p>
+      <a class="lien-fleche" href="/la-carte">Voir la carte et les vins</a>
+    </div>
+
+    <div class="lieu__collage" data-apparait>
+      <figure class="lieu__photo lieu__photo--grande">
+        <Picture
+          src={comptoir}
+          formats={['avif', 'webp']}
+          widths={[480, 800]}
+          sizes="(max-width: 48rem) 80vw, 32vw"
+          alt="Derrière le comptoir en bois, un homme en chemise blanche sourit à deux clients ; verres et bouteilles alignés sur les étagères."
+        />
+        <figcaption>Au comptoir</figcaption>
+      </figure>
+      <figure class="lieu__photo lieu__photo--petite">
+        <Picture
+          src={salade}
+          formats={['avif', 'webp']}
+          widths={[400, 640]}
+          sizes="(max-width: 48rem) 55vw, 22vw"
+          alt="Salade de tomates, rondelles d’oignon et fromage frais, filet de balsamique, sur une table en bois au soleil."
+        />
+        <figcaption>Côté soleil</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <!-- Le bandeau est doublé pour boucler sans à-coup ; la copie est
+       cachée aux lecteurs d'écran, qui n'entendent la liste qu'une fois. -->
+  <div class="lieu__bandeau">
+    <ul class="lieu__defile">
+      {motsCles.map((mot) => <li>{mot}</li>)}
+    </ul>
+    <ul class="lieu__defile" aria-hidden="true">
+      {motsCles.map((mot) => <li>{mot}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .lieu {
+    display: grid;
+    gap: var(--space-2xl);
+    padding-block: var(--space-3xl) var(--space-2xl);
+  }
+
+  .lieu__corps {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+
+  .lieu__texte {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-md);
+    max-width: var(--measure);
+  }
+
+  .lieu__texte h2 {
+    font-size: var(--text-4xl);
+  }
+
+  .lieu__citation {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-strong);
+    font-style: italic;
+    line-height: var(--leading-snug);
+    color: var(--color-rouge);
+  }
+
+  /* Le collage : une grande photo légèrement penchée, une petite qui la
+     chevauche, chacune dans un cadre beige comme un tirage. */
+  .lieu__collage {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+    padding-block: var(--space-lg);
+  }
+
+  .lieu__photo {
+    margin: 0;
+    padding: var(--space-2xs) var(--space-2xs) var(--space-xs);
+    background: var(--color-paper);
+    border: var(--rule-thin) solid var(--color-rule);
+    box-shadow: 0.75rem 0.75rem 0 var(--color-rouge);
+  }
+
+  .lieu__photo :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .lieu__photo figcaption {
+    margin-top: var(--space-2xs);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-strong);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-rouge);
+  }
+
+  .lieu__photo--grande {
+    grid-column: 1 / span 8;
+    grid-row: 1;
+    transform: rotate(-2deg);
+  }
+
+  .lieu__photo--petite {
+    grid-column: 7 / span 6;
+    grid-row: 1;
+    margin-bottom: calc(var(--space-xl) * -1);
+    transform: rotate(3deg);
+  }
+
+  .lieu__photo--petite :global(img) {
+    aspect-ratio: 1;
+  }
+
+  /* Le bandeau de mots qui défile, sur fond rouge. */
+  .lieu__bandeau {
+    display: flex;
+    overflow: hidden;
+    padding-block: var(--space-sm);
+    background: var(--color-rouge);
+    color: var(--color-on-rouge);
+  }
+
+  .lieu__defile {
+    display: flex;
+    flex: none;
+    gap: var(--space-lg);
+    padding-inline-end: var(--space-lg);
+    animation: defilement 40s linear infinite;
+  }
+
+  .lieu__defile li {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-strong);
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  .lieu__defile li::after {
+    content: "·";
+    margin-inline-start: var(--space-lg);
+    font-style: normal;
+    opacity: 0.6;
+  }
+
+  @keyframes defilement {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* Sans animation, le bandeau devient une liste qui passe à la ligne. */
+  @media (prefers-reduced-motion: reduce) {
+    .lieu__bandeau {
+      justify-content: center;
+    }
+
+    .lieu__defile {
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+      justify-content: center;
+      animation: none;
+    }
+
+    .lieu__defile[aria-hidden="true"] {
+      display: none;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .lieu {
+      padding-block: var(--space-2xl) var(--space-xl);
+    }
+
+    .lieu__corps {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+
+    .lieu__collage {
+      padding-inline: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+  }
+</style>

@@ -1,0 +1,134 @@
+---
+// Le module de réservation Zenchef, branché une fois par page depuis le
+// layout. N'importe quel lien <a data-reserver href="(lien Zenchef)">
+// du site l'ouvre en surimpression.
+//
+// Choix faits par rapport au code d'intégration fourni par Zenchef :
+// - Le script de Zenchef n'est pas chargé à l'ouverture de la page, mais
+//   au premier signe d'intention (survol, focus ou clic sur un bouton
+//   Réserver). Aucune requête vers un tiers pour qui ne fait que lire la
+//   carte, et une page d'accueil plus légère.
+// - Pas d'ouverture automatique au bout de 2 s (le `data-open="2000"` du
+//   code d'origine) : une fenêtre qui surgit sans qu'on l'ait demandée
+//   fait fuir plus qu'elle ne convertit.
+// - Pas de bouton flottant Zenchef : il ferait doublon avec le bouton de
+//   l'en-tête et passerait sous la barre d'actions mobile.
+// - Google Tag Manager et Google Analytics de Zenchef coupés : ils
+//   poseraient des traceurs et imposeraient un bandeau de consentement.
+// Si le script ne répond pas (bloqueur, réseau) ou si le module est
+// désactivé dans le compte Zenchef, le lien ouvre la page de réservation
+// Zenchef : un clic sur « Réserver » n'est jamais un clic dans le vide.
+import { maison } from '../data/maison';
+---
+
+<!-- La couleur se donne sans « # » ; c'est le rouge de la charte (--color-rouge). -->
+<div
+  class="zc-widget-config"
+  data-restaurant={maison.zenchef.restaurant}
+  data-lang="fr"
+  data-primary-color="602020"
+  data-hide-default-button="true"
+  data-disable-gtm="true"
+  data-disable-ga4="true"
+  data-send-page-views="false"
+>
+</div>
+
+<script>
+  type ZcWidget = { open: () => void };
+  const fenetre = window as Window & { ZcWidget?: ZcWidget };
+
+  const ADRESSE_SDK = 'https://sdk.zenchef.com/v1/sdk.min.js';
+  // Au-delà, on considère le module comme bloqué et on bascule sur le lien.
+  const DELAI_MAX_MS = 8000;
+
+  let chargement: Promise<ZcWidget> | null = null;
+
+  // Injecte le script de Zenchef une seule fois, puis attend que l'objet
+  // ZcWidget soit prêt : il n'existe pas encore au moment du onload.
+  function chargerZenchef(): Promise<ZcWidget> {
+    if (chargement) return chargement;
+
+    chargement = new Promise<ZcWidget>((resoudre, rejeter) => {
+      const script = document.createElement('script');
+      script.id = 'zenchef-sdk';
+      script.src = ADRESSE_SDK;
+      script.async = true;
+      script.onerror = () => rejeter(new Error('Script Zenchef injoignable'));
+      document.body.append(script);
+
+      const debut = Date.now();
+      const attendre = () => {
+        if (fenetre.ZcWidget?.open) resoudre(fenetre.ZcWidget);
+        else if (Date.now() - debut > DELAI_MAX_MS) rejeter(new Error('Zenchef ne répond pas'));
+        else setTimeout(attendre, 100);
+      };
+      attendre();
+    });
+
+    // Après un échec, le prochain clic retente un chargement propre.
+    chargement.catch(() => {
+      chargement = null;
+      document.getElementById('zenchef-sdk')?.remove();
+    });
+    return chargement;
+  }
+
+  // Zenchef affiche la réservation dans une iframe de bookings.zenchef.com.
+  // On lui laisse quelques secondes pour apparaître.
+  const DELAI_OUVERTURE_MS = 3000;
+  function fenetreZenchefOuverte(): Promise<boolean> {
+    const presente = () => document.querySelector('iframe[src^="https://bookings.zenchef.com/"]') !== null;
+    return new Promise((resoudre) => {
+      const debut = Date.now();
+      const verifier = () => {
+        if (presente()) resoudre(true);
+        else if (Date.now() - debut > DELAI_OUVERTURE_MS) resoudre(false);
+        else setTimeout(verifier, 100);
+      };
+      verifier();
+    });
+  }
+
+  const lienReserver = (cible: EventTarget | null) =>
+    cible instanceof Element ? cible.closest<HTMLAnchorElement>('a[data-reserver]') : null;
+
+  // Le survol ou le focus d'un bouton Réserver lance le chargement en
+  // avance : le temps de cliquer, le module est souvent déjà là.
+  const prechargerSiReserver = (evenement: Event) => {
+    if (lienReserver(evenement.target)) chargerZenchef().catch(() => {});
+  };
+  document.addEventListener('pointerover', prechargerSiReserver, { passive: true });
+  document.addEventListener('focusin', prechargerSiReserver);
+
+  document.addEventListener('click', async (evenement) => {
+    const lien = lienReserver(evenement.target);
+    // Ctrl/Cmd-clic ou clic molette : on laisse le navigateur ouvrir
+    // la page Zenchef dans un nouvel onglet, comme demandé.
+    if (!lien || evenement.button !== 0 || evenement.metaKey || evenement.ctrlKey || evenement.shiftKey) return;
+
+    evenement.preventDefault();
+    lien.setAttribute('aria-busy', 'true');
+    try {
+      (await chargerZenchef()).open();
+      // Si le module est désactivé côté Zenchef, open() ne fait rien et
+      // ne signale rien : on vérifie que la fenêtre de réservation est
+      // bien apparue, sinon on bascule sur le lien comme en cas d'échec.
+      if (!(await fenetreZenchefOuverte())) throw new Error('Module Zenchef inactif');
+    } catch {
+      // Après un await, un window.open serait bloqué comme pop-up :
+      // on part sur la page de réservation dans le même onglet.
+      window.location.assign(lien.href);
+    } finally {
+      lien.removeAttribute('aria-busy');
+    }
+  });
+</script>
+
+<style>
+  /* Pendant le chargement du module, le bouton cliqué patiente. */
+  :global(a[data-reserver][aria-busy="true"]) {
+    cursor: progress;
+    opacity: 0.75;
+  }
+</style>

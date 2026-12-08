@@ -1,46 +1,39 @@
 ---
-// Page unique du site : on alterne photo pleine largeur et bande de texte,
-// la carte au milieu, l'adresse à la fin.
+// L'accueil, construit sur le modèle demandé par le patron : grande photo,
+// le lieu, trois moments de la journée, ce qu'en disent les clients, le
+// bandeau pour réserver, Instagram, puis les infos pratiques et les
+// questions fréquentes. La carte complète vit sur sa propre page.
 import Base from '../layouts/Base.astro';
-import EnTete from '../components/EnTete.astro';
 import Accueil from '../components/Accueil.astro';
-import Maison from '../components/Maison.astro';
-import Photo from '../components/Photo.astro';
-import Carte from '../components/Carte.astro';
-import Diptyque from '../components/Diptyque.astro';
+import LeLieu from '../components/LeLieu.astro';
+import Moments from '../components/Moments.astro';
 import Avis from '../components/Avis.astro';
-import Venir from '../components/Venir.astro';
-import PiedDePage from '../components/PiedDePage.astro';
-import BarreAppel from '../components/BarreAppel.astro';
-import platRoti from '../assets/photos/03-plat-viande-rotie.jpg';
-import comptoir from '../assets/photos/02-comptoir.jpg';
+import Reserver from '../components/Reserver.astro';
+import Instagram from '../components/Instagram.astro';
+import InfosPratiques from '../components/InfosPratiques.astro';
+import BonASavoir from '../components/BonASavoir.astro';
+import { ficheRestaurant } from '../data/donnees-structurees';
+// Les prix du menu figurent aussi dans la description vue sur Google : une
+// seule source, sinon les deux finissent par se contredire.
+import { menuDuMidi, prixLisible } from '../data/carte';
+
+const [formuleCourte, formuleComplete] = menuDuMidi.formules;
 ---
 
 <Base
-  titre="Les Canailles — bistrot à Bègles"
-  description="Bistrot à la française tenu par Khadija et son fils Sabri, boulevard Jean-Jacques Bosc à Bègles. Menu du jour à 15 €, tajines et couscous, terrasse et patio. Au guide Gault&Millau 2026."
+  titre="Les Canailles — bistrot à Bègles, menu du midi et réservation en ligne"
+  description={`Bistrot à la française à Bègles tenu par Khadija et son fils Sabri. Menu du midi à ${prixLisible(formuleCourte.prix)} € ou ${prixLisible(formuleComplete.prix)} €, couscous et tajines, vins au verre, patio et terrasse. Réservation en ligne ou par téléphone.`}
+  donneesStructurees={Astro.site ? ficheRestaurant(Astro.site) : undefined}
+  enTeteSurPhoto
 >
-  <EnTete />
   <main>
     <Accueil />
-    <Maison />
-    <Photo
-      src={platRoti}
-      cadrage="50% 45%"
-      legende="À table, côté soleil"
-      alt="Pièce de viande rôtie nappée de sauce, pommes de terre sautées et salade, avec un verre de vin rouge, sur une table en bois."
-    />
-    <Carte />
-    <Diptyque />
+    <LeLieu />
+    <Moments />
     <Avis />
-    <Photo
-      src={comptoir}
-      cadrage="50% 35%"
-      legende="Au comptoir"
-      alt="Derrière le comptoir en bois, un homme en chemise blanche sourit à deux clients ; verres et bouteilles alignés sur les étagères."
-    />
-    <Venir />
+    <Reserver />
+    <Instagram />
+    <InfosPratiques />
+    <BonASavoir />
   </main>
-  <PiedDePage />
-  <BarreAppel />
 </Base>

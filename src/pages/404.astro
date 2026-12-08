@@ -1,0 +1,47 @@
+---
+// Page introuvable. Vercel la sert pour toute adresse inconnue (ancien
+// lien Instagram, faute de frappe). On ne laisse personne dans le vide :
+// l'essentiel est à un clic, la carte, l'adresse et le téléphone.
+import Base from '../layouts/Base.astro';
+import { maison } from '../data/maison';
+---
+
+<Base
+  titre="Page introuvable — Les Canailles, Bègles"
+  description="Cette page n’existe pas. La carte, les horaires et l’adresse des Canailles sont sur la page d’accueil."
+  indexer={false}
+>
+  <main class="introuvable page">
+    <h1>Pas de table à cette adresse</h1>
+    <p>Cette page n’existe pas, ou plus. Tout ce qu’il faut savoir sur les Canailles tient sur la page d’accueil.</p>
+    <p class="introuvable__liens">
+      <a class="lien-fleche" href="/la-carte">Voir la carte</a>
+      <a class="lien-fleche" href="/#infos">Horaires et accès</a>
+      <a class="lien-fleche" href={maison.telephone.lien}>Appeler le {maison.telephone.affiche}</a>
+    </p>
+  </main>
+</Base>
+
+<style>
+  .introuvable {
+    display: grid;
+    gap: var(--space-md);
+    justify-items: start;
+    max-width: 44rem;
+    padding-block: calc(var(--bar-h) + var(--space-2xl)) var(--space-3xl);
+  }
+
+  .introuvable h1 {
+    font-size: var(--text-4xl);
+  }
+
+  .introuvable p {
+    max-width: var(--measure);
+  }
+
+  .introuvable__liens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-lg);
+  }
+</style>
