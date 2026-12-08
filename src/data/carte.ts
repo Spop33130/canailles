@@ -48,8 +48,8 @@ export const aPartager: Plat[] = [
 export const plats: (Plat | PlatDecline)[] = [
   { nom: 'Parmentier de canard', detail: 'Salade verte', prix: 17 },
   { nom: 'Poisson du moment', detail: 'Riz safrané', prix: 20 },
-  { nom: 'Entrecôte', detail: 'Frites maison, salade', quantite: '400 g', prix: 24 },
-  { nom: 'Poulpe des Canailles', detail: 'Pommes vapeur, tomates, sauce vierge', prix: 25 },
+  { nom: 'Entrecôte', detail: 'Frites maison, salade', quantite: '430 g', prix: 24 },
+  { nom: 'Poulpe des Canailles', detail: 'Pommes vapeur, tomates, sauce vierge', prix: 26 },
   {
     nom: 'Plat du jour',
     detail: 'Cuisine du jour, produits frais. Sauf le week-end et les jours fériés',
@@ -71,7 +71,7 @@ export const plats: (Plat | PlatDecline)[] = [
     vegetarien: true,
   },
   { nom: 'Épaule de porcelet', detail: 'Purée maison, salade', quantite: '450 g', prix: 23 },
-  { nom: 'Côte de bœuf pour deux', detail: 'Frites maison, salade', quantite: '1,1 kg', prix: 68 },
+  { nom: 'Côte de bœuf pour deux', detail: 'Frites maison, salade', quantite: '1,6 kg', prix: 68 },
   {
     nom: 'Daube niçoise',
     detail: 'Collier de bœuf, carottes, concentré de tomates, pommes de terre, vin rouge',
