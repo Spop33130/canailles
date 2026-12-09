@@ -32,6 +32,10 @@ export const maison = {
     restaurant: 'rpid_X6CMA2S0',
     lien: 'https://bookings.zenchef.com/results?rid=rpid_X6CMA2S0',
   },
+  // Lien « Partager » de la fiche Google Business, donné par Théo le
+  // 9 décembre 2026 (fiche « Les canailles Bègles »). C'est ce lien qui
+  // relie le site à la fiche pour Google, dans les données structurées.
+  ficheGoogle: 'https://share.google/VGGacMe7QyR7L0ueA',
   itineraire:
     'https://www.google.com/maps/search/?api=1&query=Les%20Canailles%20246%20boulevard%20Jean-Jacques%20Bosc%2033130%20B%C3%A8gles',
   gaultMillau: 'https://fr.gaultmillau.com/fr/restaurants/les-canailles-33130',

@@ -148,12 +148,12 @@ export function ficheRestaurant(site: URL) {
       addressRegion: 'Nouvelle-Aquitaine',
       addressCountry: 'FR',
     },
-    hasMap: maison.itineraire,
+    hasMap: maison.ficheGoogle,
     amenityFeature: [
       { '@type': 'LocationFeatureSpecification', name: 'Terrasse', value: true },
       { '@type': 'LocationFeatureSpecification', name: 'Patio ouvert toute l’année', value: true },
     ],
-    sameAs: [maison.instagram.url, maison.gaultMillau],
+    sameAs: [maison.ficheGoogle, maison.instagram.url, maison.gaultMillau],
     // Le jeudi ferme à 1 h : schema.org l'écrit « 01:00 », Google comprend
     // que la fermeture tombe le lendemain.
     openingHoursSpecification: horaires
