@@ -186,10 +186,16 @@ const motsCles = [
     white-space: nowrap;
   }
 
+  /* Un petit rond entre deux mots du bandeau, dessiné plutôt que tapé. */
   .lieu__defile li::after {
-    content: "·";
+    content: "";
+    display: inline-block;
+    width: 0.3em;
+    height: 0.3em;
     margin-inline-start: var(--space-lg);
-    font-style: normal;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: middle;
     opacity: 0.6;
   }
 

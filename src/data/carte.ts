@@ -99,7 +99,7 @@ export const origineViandeBovine = 'Europe';
 
 export const estDecline = (plat: Plat | PlatDecline): plat is PlatDecline => 'variantes' in plat;
 
-// 4 → « 4 », 3.5 → « 3,50 » : les centimes n'apparaissent que s'il y en a.
+// 4 donne « 4 », 3.5 donne « 3,50 » : les centimes n'apparaissent que s'il y en a.
 export function prixLisible(prix: number): string {
   return Number.isInteger(prix)
     ? String(prix)

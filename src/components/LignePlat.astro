@@ -1,5 +1,5 @@
 ---
-// Une ligne de carte : « nom ····· prix € », avec en petit dessous la
+// Une ligne de carte : « nom ..... prix € », avec en petit dessous la
 // ligne de détail et le poids ou le nombre de pièces. Les pointillés
 // s'étirent pour que tous les prix tombent dans la même colonne, comme
 // sur l'ardoise.
@@ -17,8 +17,10 @@ interface Props {
 
 const { nom, detail, quantite, prix, vegetarien = false } = Astro.props;
 
-// Détail et quantité tiennent sur une seule ligne grise sous le nom.
-const sousLeNom = [detail, quantite].filter(Boolean).join(' · ');
+// Détail et quantité tiennent sur une seule ligne grise sous le nom, la
+// quantité entre parenthèses comme sur la carte papier : « Frites maison,
+// salade (430 g) ».
+const sousLeNom = [detail, quantite && `(${quantite})`].filter(Boolean).join(' ');
 ---
 
 <li class="ligne">

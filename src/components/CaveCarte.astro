@@ -12,23 +12,25 @@ import { prixLisible } from '../data/carte';
 const enEuros = (prix: number | undefined) => (prix === undefined ? undefined : `${prixLisible(prix)} €`);
 
 // Les prix d'un vin tels qu'on les lit sur mobile, dans l'ordre de la
-// carte : « Verre 4 € · Bouteille 20 € ». Une contenance absente est omise.
+// carte : « Verre 4 €, bouteille 20 € ». Une contenance absente est omise.
 function prixEnClair(vin: Vin): string {
   const parContenance: [string, number | undefined][] = [
-    ['Verre', vin.verre],
-    ['Demi', vin.demiBouteille],
-    ['Bouteille', vin.bouteille],
+    ['verre', vin.verre],
+    ['demi', vin.demiBouteille],
+    ['bouteille', vin.bouteille],
   ];
-  return parContenance
+  const enClair = parContenance
     .flatMap(([nom, prix]) => (prix === undefined ? [] : [`${nom} ${enEuros(prix)}`]))
-    .join(' · ');
+    .join(', ');
+  // Majuscule à la première contenance seulement, comme dans une phrase.
+  return enClair.charAt(0).toUpperCase() + enClair.slice(1);
 }
 ---
 
 <section class="cave" id="vins" aria-labelledby="vins-titre">
   <h2 id="vins-titre">Vins</h2>
   <p class="cave__contenances">
-    Verre {contenances.verre} · demi-bouteille {contenances.demiBouteille} · bouteille {contenances.bouteille}
+    Verre {contenances.verre}, demi-bouteille {contenances.demiBouteille}, bouteille {contenances.bouteille}
   </p>
 
   {

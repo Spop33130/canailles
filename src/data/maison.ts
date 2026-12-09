@@ -1,6 +1,6 @@
 // Tout ce qui décrit le restaurant lui-même : identité, contact, horaires.
 // Une seule source pour la page, les mentions légales, le JSON-LD et le
-// petit script « ouvert maintenant » — changer une heure ici suffit.
+// petit script « ouvert maintenant ». Changer une heure ici suffit.
 
 export const maison = {
   nom: 'Les Canailles',
@@ -41,7 +41,7 @@ export const societe = {
   forme: 'SARL',
   siren: '533 748 646',
   siret: '533 748 646 00031',
-  naf: '56.10A — Restauration traditionnelle',
+  naf: '56.10A, restauration traditionnelle',
   gerante: 'Khadija Bounif',
   siege: '246 boulevard Jean-Jacques Bosc, 33130 Bègles',
 } as const;
@@ -60,7 +60,7 @@ export const horaires: { jour: string; code: string; creneau: Creneau }[] = [
   { jour: 'Dimanche', code: 'Sunday', creneau: null },
 ];
 
-// « 08:00 » → « 8 h », « 25:00 » → « 1 h », « 19:30 » → « 19 h 30 ».
+// « 08:00 » donne « 8 h », « 25:00 » donne « 1 h », « 19:30 » donne « 19 h 30 ».
 // Espaces insécables : « 1 » et « h » ne doivent jamais se retrouver sur
 // deux lignes différentes.
 export function heureLisible(hhmm: string): string {

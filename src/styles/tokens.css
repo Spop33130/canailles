@@ -1,5 +1,5 @@
 /* Toutes les couleurs, polices et mesures du site passent par ici.
-   Les composants n'ont le droit qu'aux var(--…) : si une valeur manque,
+   Les composants n'ont le droit qu'aux var(--nom) : si une valeur manque,
    on l'ajoute dans ce fichier plutôt que de la taper en dur ailleurs.
 
    La charte vient du patron (décembre 2026) : un rouge, un beige et

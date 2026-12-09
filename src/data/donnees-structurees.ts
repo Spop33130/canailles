@@ -88,7 +88,7 @@ export function ficheCarte(site: URL) {
       section('À partager', aPartager.map(depuisPlat)),
       section(
         'Plats',
-        // Le couscous se décline : « Couscous poulet », « Couscous agneau »…
+        // Le couscous se décline : « Couscous poulet », « Couscous agneau », etc.
         // pour rester lisible hors contexte.
         plats.flatMap((plat) =>
           estDecline(plat)

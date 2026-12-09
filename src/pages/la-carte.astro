@@ -1,7 +1,7 @@
 ---
 // La carte complète, recopiée de la carte papier du 8 décembre 2026.
 // Structure et ergonomie reprises d'un bistrot de référence (pastilles
-// collantes, lignes « nom ····· prix »), textes et mise en page à nous.
+// collantes, lignes « nom ..... prix »), textes et mise en page à nous.
 // Aucun prix n'est écrit ici : tout vient de carte.ts et vins.ts.
 import Base from '../layouts/Base.astro';
 import Icone from '../components/Icone.astro';
@@ -31,13 +31,13 @@ const pastilles = [
 ---
 
 <Base
-  titre="La carte — Les Canailles, bistrot à Bègles"
+  titre="La carte | Les Canailles, bistrot à Bègles"
   description={description}
   donneesStructurees={Astro.site ? ficheCarte(Astro.site) : undefined}
 >
   <main class="carte" id="top">
     <header class="intro page">
-      <p class="surtitre">Les Canailles · Bègles</p>
+      <p class="surtitre">Les Canailles, Bègles</p>
       <h1>La carte</h1>
       <p class="intro__texte">
         Prix en euros, service compris. Le menu du midi, des plats de bistrot et une cave à découvrir.

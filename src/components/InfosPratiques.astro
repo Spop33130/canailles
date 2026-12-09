@@ -28,7 +28,7 @@ import { maison, horaires, heureLisible } from '../data/maison';
                 <tr data-jour={h.code}>
                   <th scope="row">{h.jour}</th>
                   <td>
-                    {h.creneau ? `${heureLisible(h.creneau.ouvre)} – ${heureLisible(h.creneau.ferme)}` : 'Fermé'}
+                    {h.creneau ? `${heureLisible(h.creneau.ouvre)} à ${heureLisible(h.creneau.ferme)}` : 'Fermé'}
                   </td>
                 </tr>
               ))
@@ -151,7 +151,7 @@ import { maison, horaires, heureLisible } from '../data/maison';
   }
 
   .infos tr:global(.est-aujourdhui) th::after {
-    content: " · aujourd’hui";
+    content: " (aujourd’hui)";
     font-size: var(--text-sm);
     font-weight: var(--weight-text);
   }

@@ -16,7 +16,7 @@ body {
 
 html {
   -webkit-text-size-adjust: 100%;
-  /* Les ancres (#reserver, #infos…) ne doivent pas finir sous l'en-tête. */
+  /* Les ancres (#reserver, #infos, etc.) ne doivent pas finir sous l'en-tête. */
   scroll-padding-top: calc(var(--bar-h) + var(--space-sm));
   scroll-behavior: smooth;
 }
@@ -116,7 +116,7 @@ a:hover {
 }
 
 /* Le petit surtitre en capitales espacées au-dessus de chaque grand titre
-   (« Le lieu », « Infos pratiques »…). */
+   (« Le lieu », « Infos pratiques », etc.). */
 .surtitre {
   font-size: var(--text-xs);
   font-weight: var(--weight-strong);

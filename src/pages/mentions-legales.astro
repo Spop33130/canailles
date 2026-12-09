@@ -9,7 +9,7 @@ import { maison, societe } from '../data/maison';
 ---
 
 <Base
-  titre="Mentions légales — Les Canailles, Bègles"
+  titre="Mentions légales | Les Canailles, Bègles"
   description="Éditeur, hébergeur et données personnelles du site des Canailles, bistrot à Bègles."
   indexer={false}
 >
@@ -21,7 +21,8 @@ import { maison, societe } from '../data/maison';
       <p>
         {societe.raisonSociale}, {societe.forme}<br />
         Siège social&nbsp;: {societe.siege}<br />
-        SIREN {societe.siren} — SIRET {societe.siret}<br />
+        SIREN {societe.siren}<br />
+        SIRET {societe.siret}<br />
         Activité&nbsp;: {societe.naf}<br />
         Téléphone&nbsp;: <a href={maison.telephone.lien}>{maison.telephone.affiche}</a>
       </p>

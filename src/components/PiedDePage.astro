@@ -38,10 +38,10 @@ import { maison, societe } from '../data/maison';
   </div>
 
   <div class="pied__bas page">
-    <p>
-      {societe.raisonSociale}, {societe.forme}{' · '}<a href="/la-carte">La carte</a>{' · '}<a href="/mentions-legales"
-        >Mentions légales</a
-      >
+    <p class="pied__societe">
+      <span>{societe.raisonSociale}, {societe.forme}</span>
+      <a href="/la-carte">La carte</a>
+      <a href="/mentions-legales">Mentions légales</a>
     </p>
     <p>L’abus d’alcool est dangereux pour la santé, à consommer avec modération.</p>
   </div>
@@ -95,6 +95,14 @@ import { maison, societe } from '../data/maison';
     border-top: var(--rule-thin) solid var(--color-rule-on-rouge);
     font-size: var(--text-sm);
     opacity: 0.85;
+  }
+
+  /* La société et les deux liens côte à côte, séparés par de l'espace
+     plutôt que par un signe ; ils passent à la ligne sur petit écran. */
+  .pied__societe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-md);
   }
 
   .pied :focus-visible {

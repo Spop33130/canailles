@@ -1,4 +1,4 @@
-# Les Canailles — site du bistrot
+# Les Canailles, site du bistrot
 
 Le site des Canailles, bistrot à la française tenu par Khadija et son fils
 Sabri, 246 boulevard Jean-Jacques Bosc à Bègles. Deux pages ouvertes à
