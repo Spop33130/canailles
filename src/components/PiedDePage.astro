@@ -42,6 +42,9 @@ import { maison, societe } from '../data/maison';
       <span>{societe.raisonSociale}, {societe.forme}</span>
       <a href="/la-carte">La carte</a>
       <a href="/mentions-legales">Mentions légales</a>
+      {/* La signature de Théo, comme sur ses autres sites. Nouvel onglet :
+          le visiteur garde la page du restaurant ouverte. */}
+      <a href="https://www.lemarchanddesites.fr" target="_blank" rel="noopener">Site par Le Marchand de Sites</a>
     </p>
     <p>L’abus d’alcool est dangereux pour la santé, à consommer avec modération.</p>
   </div>
@@ -97,7 +100,7 @@ import { maison, societe } from '../data/maison';
     opacity: 0.85;
   }
 
-  /* La société et les deux liens côte à côte, séparés par de l'espace
+  /* La société et les liens côte à côte, séparés par de l'espace
      plutôt que par un signe ; ils passent à la ligne sur petit écran. */
   .pied__societe {
     display: flex;
@@ -132,6 +135,13 @@ import { maison, societe } from '../data/maison';
 
     .pied__interieur {
       gap: var(--space-xl);
+    }
+
+    /* Une ligne chacun sur téléphone : côte à côte, la société et les
+       liens tombaient en escalier. */
+    .pied__societe {
+      flex-direction: column;
+      align-items: flex-start;
     }
   }
 </style>
