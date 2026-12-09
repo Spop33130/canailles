@@ -12,6 +12,10 @@ export const maison = {
     ville: 'Bègles',
   },
   reperes: 'Près du pont Simone-Veil et de l’Arkéa Arena',
+  // Position de l'épingle sur la fiche Google, relevée par Théo le
+  // 9 décembre 2026. Six décimales, soit une dizaine de centimètres :
+  // largement assez pour situer une porte.
+  coordonnees: { latitude: 44.819757, longitude: -0.549821 },
   telephone: {
     // Espaces insécables entre les paires : le numéro ne se coupe jamais
     // en fin de ligne.

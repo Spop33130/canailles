@@ -148,6 +148,11 @@ export function ficheRestaurant(site: URL) {
       addressRegion: 'Nouvelle-Aquitaine',
       addressCountry: 'FR',
     },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: maison.coordonnees.latitude,
+      longitude: maison.coordonnees.longitude,
+    },
     hasMap: maison.ficheGoogle,
     amenityFeature: [
       { '@type': 'LocationFeatureSpecification', name: 'Terrasse', value: true },
