@@ -37,8 +37,9 @@ const pastilles = [
 >
   <main class="carte" id="top">
     <header class="intro page">
-      <p class="surtitre">Les Canailles, Bègles</p>
-      <h1>La carte</h1>
+      {/* Visible : « La carte ». Lu par les moteurs et les lecteurs d'écran :
+          la phrase entière, avec le nom et la ville. */}
+      <h1>La carte <span class="visually-hidden">des Canailles, bistrot à Bègles</span></h1>
       <p class="intro__texte">
         Prix en euros, service compris. Le menu du midi, des plats de bistrot et une cave à découvrir.
       </p>
@@ -117,7 +118,6 @@ const pastilles = [
   }
 
   .intro h1 {
-    margin-top: var(--space-2xs);
     font-size: var(--text-4xl);
   }
 
@@ -148,7 +148,7 @@ const pastilles = [
 
   .menu-du-midi {
     padding: var(--space-lg);
-    border: 2px solid var(--color-rouge);
+    border: var(--rule-thick) solid var(--color-rouge);
     border-radius: var(--radius-md);
     background: var(--color-paper-deep);
     scroll-margin-top: var(--pastilles-h);
@@ -196,6 +196,13 @@ const pastilles = [
        par BarreActions.astro : on ne la rajoute pas ici. */
     .menu-du-midi {
       padding: var(--space-md);
+    }
+
+    /* Sur téléphone, la barre du bas propose déjà Réserver et Appeler :
+       pas besoin de les répéter en haut de la carte. Le rappel du bas de
+       page reste, c'est là qu'on se décide. */
+    .intro .intro__boutons {
+      display: none;
     }
 
     .carte {

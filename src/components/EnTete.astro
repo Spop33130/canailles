@@ -3,7 +3,8 @@
 // Réserver à droite. Sur la page d'accueil il se pose, transparent, sur la
 // grande photo du haut, puis prend un fond beige dès qu'on descend.
 // Sur téléphone, les liens passent dans un panneau ouvert par un bouton
-// « Menu » ; Réserver et Appeler restent dans la barre du bas.
+// « Menu ». Ce panneau recouvre aussi la barre du bas : il reprend donc
+// lui-même Réserver et le numéro de téléphone.
 import Logo from './Logo.astro';
 import Icone from './Icone.astro';
 import { maison } from '../data/maison';
@@ -175,20 +176,20 @@ const liens = [
   }
 
   .entete__liens a {
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     font-weight: var(--weight-strong);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     text-decoration: none;
     white-space: nowrap;
-    background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat;
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 var(--rule-thick) no-repeat;
     padding-block: var(--space-3xs);
     transition: background-size var(--dur-base) var(--ease-out);
   }
 
   .entete__liens a:hover,
   .entete__liens a[aria-current="page"] {
-    background-size: 100% 2px;
+    background-size: 100% var(--rule-thick);
   }
 
   .entete__reserver {
@@ -200,6 +201,11 @@ const liens = [
     background: var(--color-paper);
     border-color: var(--color-paper);
     color: var(--color-rouge);
+  }
+
+  .entete--sur-photo:not(.a-defile, .menu-ouvert) .entete__reserver:hover {
+    background: transparent;
+    color: var(--color-paper);
   }
 
   /* Le numéro n'apparaît que dans le panneau mobile. */
@@ -249,8 +255,8 @@ const liens = [
       display: block;
     }
 
-    /* Le panneau occupe l'écran sous l'en-tête, au-dessus de la barre
-       d'actions. Fermé, il est retiré du flux et de la tabulation. */
+    /* Le panneau occupe tout l'écran sous l'en-tête, barre d'actions
+       comprise. Fermé, il est retiré du flux et de la tabulation. */
     .entete__nav {
       position: fixed;
       inset: var(--bar-h) 0 0;

@@ -105,3 +105,7 @@ export function prixLisible(prix: number): string {
     ? String(prix)
     : prix.toLocaleString('fr-FR', { minimumFractionDigits: 2 });
 }
+
+// Le prix suivi de « € », collés par une espace insécable : le symbole ne
+// doit jamais partir seul à la ligne suivante (« 22 » puis « € »).
+export const prixAvecEuro = (prix: number): string => `${prixLisible(prix)}\u00a0€`;

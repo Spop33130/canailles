@@ -76,6 +76,8 @@
   --radius-pill: 999px;
 
   --rule-thin: 1px;
+  /* Filets marqués : cadres rouges, soulignés, pointillés de la carte. */
+  --rule-thick: 2px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 140ms;
@@ -90,4 +92,13 @@
      d'actions fixe en bas de l'écran sur téléphone. */
   --bar-h: 4.5rem;
   --dock-h: 4.25rem;
+}
+
+/* Sur téléphone, l'en-tête se fait plus bas : avec la barre d'actions du
+   bas (et les pastilles sur la page carte), il ne doit pas manger un quart
+   de l'écran. Ancres et logo suivent, ils dérivent de --bar-h. */
+@media (max-width: 47.99rem) {
+  :root {
+    --bar-h: 3.75rem;
+  }
 }

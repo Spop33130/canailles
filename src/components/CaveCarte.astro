@@ -6,10 +6,10 @@
 //  - en dessous, un bloc par vin, parce qu'un tableau à cinq colonnes ne
 //    tient pas sur un téléphone sans défiler de côté.
 import { cave, contenances, type Vin } from '../data/vins';
-import { prixLisible } from '../data/carte';
+import { prixAvecEuro } from '../data/carte';
 
 // « 4 € », « 3,50 € » : le prix, ou rien si la carte papier n'en donne pas.
-const enEuros = (prix: number | undefined) => (prix === undefined ? undefined : `${prixLisible(prix)} €`);
+const enEuros = (prix: number | undefined) => (prix === undefined ? undefined : prixAvecEuro(prix));
 
 // Les prix d'un vin tels qu'on les lit sur mobile, dans l'ordre de la
 // carte : « Verre 4 €, bouteille 20 € ». Une contenance absente est omise.
@@ -101,7 +101,7 @@ function prixEnClair(vin: Vin): string {
 
   h3 {
     padding-bottom: var(--space-2xs);
-    border-bottom: 2px solid var(--color-rouge);
+    border-bottom: var(--rule-thick) solid var(--color-rouge);
     font-size: var(--text-xl);
   }
 

@@ -88,11 +88,11 @@ a {
 }
 
 a:hover {
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: var(--rule-thick);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: var(--rule-thick) solid var(--color-focus);
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
@@ -139,7 +139,7 @@ a:hover {
   gap: var(--space-2xs);
   min-height: 3rem;
   padding: var(--space-xs) var(--space-md);
-  border: 2px solid var(--color-rouge);
+  border: var(--rule-thick) solid var(--color-rouge);
   border-radius: var(--radius-pill);
   font-family: inherit;
   font-size: var(--text-base);
@@ -160,9 +160,11 @@ a:hover {
   color: var(--color-on-rouge);
 }
 
+/* Au survol, le bouton plein s'inverse comme le bouton contour : passer
+   du rouge au rouge foncé ne se voyait pas. */
 .bouton--plein:hover {
-  background: var(--color-rouge-deep);
-  border-color: var(--color-rouge-deep);
+  background: var(--color-paper);
+  color: var(--color-rouge);
 }
 
 .bouton--contour {
@@ -217,6 +219,15 @@ a:hover {
 
 .lien-fleche:hover {
   text-decoration-color: currentColor;
+}
+
+/* Au doigt, un lien isolé doit offrir au moins 44 px de haut à viser. */
+@media (pointer: coarse) {
+  .lien-fleche {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-h-sm);
+  }
 }
 
 /* Apparition douce des blocs au défilement. La classe .js est posée par

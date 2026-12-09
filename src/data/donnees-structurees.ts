@@ -74,7 +74,7 @@ export function ficheCarte(site: URL) {
     '@context': 'https://schema.org',
     '@type': 'Menu',
     '@id': identifiantCarte(site),
-    name: `La carte des ${maison.nom}`,
+    name: `Carte du bistrot ${maison.nom}`,
     url: new URL('/la-carte', site).href,
     inLanguage: 'fr',
     description: `Prix en euros, service compris. Origine de la viande bovine : ${origineViandeBovine}.`,
@@ -115,13 +115,17 @@ export function ficheRestaurant(site: URL) {
     // cette fiche aux autres mentions du même restaurant.
     '@id': identifiantRestaurant(site),
     name: maison.nom,
+    // D'autres « Les Canailles » existent (Paris, Chalon-sur-Saône) : le nom
+    // avec la ville aide les moteurs à ne pas les confondre.
+    alternateName: `${maison.nom} ${maison.ville}`,
     slogan: maison.devise,
     description: `Bistrot à la française à ${maison.ville}, tenu par Khadija et son fils Sabri : menu du midi en semaine, cuisine de saison, couscous et tajines, vins au verre.`,
     url: accueil,
     image: new URL('/og-canailles.jpg', site).href,
     logo: new URL('/apple-touch-icon.png', site).href,
     telephone: maison.telephone.international,
-    servesCuisine: ['Française', 'Bistrot', 'Marocaine'],
+    // « Bistrot » est un type d'établissement, pas une cuisine.
+    servesCuisine: ['Française', 'Marocaine'],
     priceRange: '€€',
     currenciesAccepted: 'EUR',
     // schema.org accepte une URL ici : c'est la page de réservation Zenchef.
@@ -134,7 +138,7 @@ export function ficheRestaurant(site: URL) {
         inLanguage: 'fr',
         actionPlatform: ['https://schema.org/DesktopWebPlatform', 'https://schema.org/MobileWebPlatform'],
       },
-      result: { '@type': 'FoodEstablishmentReservation', name: `Table aux ${maison.nom}` },
+      result: { '@type': 'FoodEstablishmentReservation', name: `Réservation d’une table, ${maison.nom}` },
     },
     address: {
       '@type': 'PostalAddress',
@@ -160,6 +164,7 @@ export function ficheRestaurant(site: URL) {
         opens: h.creneau!.ouvre,
         closes: h.creneau!.ferme === '25:00' ? '01:00' : h.creneau!.ferme,
       })),
-    hasMenu: { '@id': identifiantCarte(site), url: new URL('/la-carte', site).href },
+    // Google ne suit pas un @id posé sur une autre page : une URL simple.
+    hasMenu: new URL('/la-carte', site).href,
   };
 }

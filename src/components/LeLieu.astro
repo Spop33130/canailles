@@ -179,6 +179,13 @@ const motsCles = [
     animation: defilement 40s linear infinite;
   }
 
+  /* Un texte qui bouge tout seul doit pouvoir s'arrêter : au survol, ou
+     quand un lien du bandeau a le focus. */
+  .lieu__bandeau:hover .lieu__defile,
+  .lieu__bandeau:focus-within .lieu__defile {
+    animation-play-state: paused;
+  }
+
   .lieu__defile li {
     font-size: var(--text-lg);
     font-weight: var(--weight-strong);

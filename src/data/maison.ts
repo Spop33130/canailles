@@ -13,7 +13,9 @@ export const maison = {
   },
   reperes: 'Près du pont Simone-Veil et de l’Arkéa Arena',
   telephone: {
-    affiche: '06 58 03 01 82',
+    // Espaces insécables entre les paires : le numéro ne se coupe jamais
+    // en fin de ligne.
+    affiche: '06\u00a058\u00a003\u00a001\u00a082',
     lien: 'tel:+33658030182',
     international: '+33 6 58 03 01 82',
   },

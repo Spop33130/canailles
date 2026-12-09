@@ -28,7 +28,7 @@ import { maison } from '../data/maison';
 
   <div class="accueil__contenu page">
     <h1 id="accueil-titre">
-      <Logo class="accueil__logo" />
+      <Logo class="accueil__logo" decoratif />
       <span class="visually-hidden">Les Canailles, bistrot à la française à {maison.ville}</span>
     </h1>
     <p class="accueil__ligne">Bistrot à la française à {maison.ville}</p>
@@ -66,30 +66,41 @@ import { maison } from '../data/maison';
     object-position: 50% 42%;
   }
 
-  /* Voile dégradé : plus sombre en bas, là où se trouvent les boutons,
-     pour que le beige reste lisible quelle que soit la photo. */
+  /* Voile dégradé : léger sur le haut et le milieu pour que la devanture
+     garde ses couleurs, dense en bas où se trouvent la légende et les
+     boutons, pour que le beige reste lisible. Le milieu n'est pas laissé
+     nu : l'ardoise de la porte y affiche un ancien prix du plat du jour. */
   .accueil::after {
     content: "";
-    background: linear-gradient(to bottom, var(--color-veil) 0%, var(--color-veil-soft) 30%, var(--color-veil) 70%);
+    background: linear-gradient(
+      to bottom,
+      var(--color-veil-soft) 0%,
+      var(--color-veil-soft) 40%,
+      var(--color-veil) 75%
+    );
   }
 
+  /* Le logo monte en haut, dans la vitrine, au-dessus des visages de
+     l'équipe au lieu de se poser dessus ; légende, pastille et boutons
+     restent groupés en bas. */
   .accueil__contenu {
     position: relative;
     z-index: 1;
     display: grid;
+    grid-template-rows: minmax(0, 1fr) repeat(3, auto);
     justify-items: center;
-    align-content: end;
     gap: var(--space-md);
     padding-block: calc(var(--bar-h) + var(--space-xl)) var(--space-2xl);
     text-align: center;
   }
 
   .accueil h1 {
+    align-self: start;
     color: inherit;
   }
 
   .accueil :global(.accueil__logo) {
-    height: clamp(8rem, 4rem + 12vw, 14rem);
+    height: clamp(6.5rem, 3rem + 7vw, 10rem);
   }
 
   .accueil__ligne {

@@ -8,7 +8,7 @@ import comptoir from '../assets/photos/02-comptoir.jpg';
 import platRoti from '../assets/photos/03-plat-viande-rotie.jpg';
 import assiette from '../assets/photos/05-assiette-grillee.jpg';
 import { horaires, heureLisible } from '../data/maison';
-import { menuDuMidi, plats, estDecline, prixLisible } from '../data/carte';
+import { menuDuMidi, plats, estDecline, prixAvecEuro } from '../data/carte';
 
 const jour = (nom: string) => horaires.find((h) => h.jour === nom)?.creneau;
 const lundi = jour('Lundi');
@@ -39,9 +39,9 @@ const moments: Moment[] = [
   {
     titre: 'Le midi',
     texte:
-      `Le menu du midi à ${prixLisible(formuleCourte.prix)} € : entrée et plat du jour, ou plat et dessert. ` +
-      `${prixLisible(formuleComplete.prix)} € avec les trois et un verre de vin.` +
-      (prixPlatDuJour ? ` Le plat du jour seul, ${prixLisible(prixPlatDuJour)} €.` : ''),
+      `Le menu du midi à ${prixAvecEuro(formuleCourte.prix)} : entrée et plat du jour, ou plat et dessert. ` +
+      `${prixAvecEuro(formuleComplete.prix)} avec les trois et un verre de vin.` +
+      (prixPlatDuJour ? ` Le plat du jour seul, ${prixAvecEuro(prixPlatDuJour)}.` : ''),
     repere: menuDuMidi.quand,
     lien: { href: '/la-carte#menu-du-midi', texte: 'Voir la carte' },
     photo: platRoti,
@@ -119,7 +119,7 @@ const moments: Moment[] = [
     display: grid;
     grid-template-rows: auto 1fr;
     overflow: hidden;
-    border: 2px solid var(--color-rouge);
+    border: var(--rule-thick) solid var(--color-rouge);
     border-radius: var(--radius-md);
     background: var(--color-paper);
   }
@@ -137,7 +137,7 @@ const moments: Moment[] = [
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    border-bottom: 2px solid var(--color-rouge);
+    border-bottom: var(--rule-thick) solid var(--color-rouge);
   }
 
   .moment__texte {
@@ -150,7 +150,6 @@ const moments: Moment[] = [
 
   .moment h3 {
     font-size: var(--text-xl);
-    font-style: italic;
   }
 
   .moment__repere {

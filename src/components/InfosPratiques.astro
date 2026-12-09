@@ -1,7 +1,8 @@
 ---
 // Infos pratiques : les horaires (le jour courant mis en avant par le
-// script plus bas), puis l'adresse, le téléphone, la réservation et
-// Instagram. Tout vient de maison.ts.
+// script plus bas), puis l'adresse, le téléphone et la réservation.
+// Instagram a sa propre section juste au-dessus et revient dans le pied de
+// page : pas une troisième fois ici. Tout vient de maison.ts.
 import Icone from './Icone.astro';
 import Statut from './Statut.astro';
 import { maison, horaires, heureLisible } from '../data/maison';
@@ -9,12 +10,12 @@ import { maison, horaires, heureLisible } from '../data/maison';
 
 <section class="infos" id="infos" aria-labelledby="infos-titre">
   <div class="page">
-    <header class="infos__tete" data-apparait>
+    <header class="infos__tete">
       <p class="surtitre">Infos pratiques</p>
-      <h2 id="infos-titre">Horaires, adresse et contact</h2>
+      <h2 id="infos-titre">Horaires et adresse à Bègles</h2>
     </header>
 
-    <div class="infos__grille" data-apparait>
+    <div class="infos__grille">
       <div class="infos__horaires">
         <div class="infos__horaires-tete">
           <h3>Horaires</h3>
@@ -63,15 +64,6 @@ import { maison, horaires, heureLisible } from '../data/maison';
             </a>
           </dd>
         </div>
-        <div>
-          <dt class="surtitre">Instagram</dt>
-          <dd>
-            <a class="lien-fleche infos__lien" href={maison.instagram.url} rel="noopener">
-              <Icone nom="instagram" />
-              {maison.instagram.compte}
-            </a>
-          </dd>
-        </div>
       </dl>
     </div>
   </div>
@@ -84,8 +76,11 @@ import { maison, horaires, heureLisible } from '../data/maison';
 </script>
 
 <style>
+  /* Fond un ton plus soutenu : casse la suite de sections beige en bas de
+     l'accueil (Instagram, infos, questions). */
   .infos {
     padding-block: var(--space-3xl);
+    background: var(--color-paper-deep);
   }
 
   .infos__tete {
@@ -109,7 +104,7 @@ import { maison, horaires, heureLisible } from '../data/maison';
     display: grid;
     gap: var(--space-sm);
     padding: var(--space-lg);
-    border: 2px solid var(--color-rouge);
+    border: var(--rule-thick) solid var(--color-rouge);
     border-radius: var(--radius-md);
   }
 
@@ -123,7 +118,6 @@ import { maison, horaires, heureLisible } from '../data/maison';
 
   .infos h3 {
     font-size: var(--text-xl);
-    font-style: italic;
   }
 
   .infos table {
@@ -167,6 +161,11 @@ import { maison, horaires, heureLisible } from '../data/maison';
     gap: var(--space-2xs);
     padding-bottom: var(--space-md);
     border-bottom: var(--rule-thin) solid var(--color-rule);
+  }
+
+  .infos__fiche > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
   }
 
   .infos__fiche dd {

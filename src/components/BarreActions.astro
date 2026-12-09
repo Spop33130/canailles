@@ -38,6 +38,9 @@ const surLaCarte = cheminPublic(Astro.url) === '/la-carte';
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       padding-bottom: env(safe-area-inset-bottom);
+      /* Un filet beige la détache des sections rouges qu'elle survole
+         (bandeau Réserver, pied de page). */
+      border-top: var(--rule-thin) solid var(--color-rule-on-rouge);
       background: var(--color-rouge);
       color: var(--color-on-rouge);
     }
@@ -60,7 +63,9 @@ const surLaCarte = cheminPublic(Astro.url) === '/la-carte';
       border-left: var(--rule-thin) solid var(--color-rule-on-rouge);
     }
 
-    .barre-actions a:active {
+    /* La page où l'on est déjà (« La carte » sur la carte) reste marquée. */
+    .barre-actions a:active,
+    .barre-actions a[aria-current] {
       background: var(--color-rouge-deep);
     }
 

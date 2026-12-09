@@ -9,11 +9,9 @@ import { maison } from '../data/maison';
 ---
 
 <section class="instagram" aria-labelledby="instagram-titre">
-  <div class="instagram__interieur page" data-apparait>
-    <div>
-      <p class="surtitre">Instagram</p>
-      <h2 id="instagram-titre">Les éclats de rire, on les garde en photo</h2>
-    </div>
+  <div class="instagram__interieur page">
+    {/* Le titre ne promet pas de photos tant que la grille n'est pas là. */}
+    <h2 id="instagram-titre">Les éclats de rire, c’est sur Instagram</h2>
     <a class="bouton bouton--contour" href={maison.instagram.url} rel="noopener">
       <Icone nom="instagram" /> Suivre {maison.instagram.compte}
     </a>
@@ -23,7 +21,6 @@ import { maison } from '../data/maison';
 <style>
   .instagram {
     padding-block: var(--space-2xl);
-    border-top: var(--rule-thin) solid var(--color-rule);
   }
 
   .instagram__interieur {
@@ -34,10 +31,7 @@ import { maison } from '../data/maison';
     gap: var(--space-md) var(--space-xl);
   }
 
-  .instagram__interieur > div {
-    display: grid;
-    gap: var(--space-xs);
-  }
+
 
   .instagram h2 {
     max-width: 18ch;

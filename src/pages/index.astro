@@ -21,8 +21,8 @@ const [formuleCourte, formuleComplete] = menuDuMidi.formules;
 ---
 
 <Base
-  titre="Les Canailles, bistrot à Bègles | Menu du midi et réservation en ligne"
-  description={`Bistrot à la française à Bègles tenu par Khadija et son fils Sabri. Menu du midi à ${prixLisible(formuleCourte.prix)} € ou ${prixLisible(formuleComplete.prix)} €, couscous et tajines, vins au verre, patio et terrasse. Réservation en ligne ou par téléphone.`}
+  titre={`Les Canailles, bistrot à Bègles | Menu du midi dès ${prixLisible(formuleCourte.prix)} €`}
+  description={`Bistrot à la française à Bègles, aux portes de Bordeaux : menu du midi à ${prixLisible(formuleCourte.prix)} € ou ${prixLisible(formuleComplete.prix)} €, couscous, tajines, vins au verre, patio. Réservation en ligne.`}
   donneesStructurees={Astro.site ? ficheRestaurant(Astro.site) : undefined}
   enTeteSurPhoto
 >

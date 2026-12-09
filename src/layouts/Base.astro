@@ -6,6 +6,10 @@ import { cheminPublic } from '../lib/chemin-public';
 import '@fontsource/poppins/500.css';
 import '@fontsource/poppins/700.css';
 import '@fontsource/poppins/700-italic.css';
+// La police des gros titres, préchargée : sans ça le navigateur ne la
+// découvre qu'après avoir lu le CSS, et le titre du haut change de police
+// en cours d'affichage.
+import policeTitres from '@fontsource/poppins/files/poppins-latin-700-italic.woff2?url';
 import '../styles/global.css';
 import EnTete from '../components/EnTete.astro';
 import PiedDePage from '../components/PiedDePage.astro';
@@ -40,7 +44,9 @@ const imagePartage = new URL('/og-canailles.jpg', Astro.site);
     <title>{titre}</title>
     <meta name="description" content={description} />
     {!indexer && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={canonique} />
+    {/* Pas d'adresse canonique sur une page qu'on demande de ne pas indexer. */}
+    {indexer && <link rel="canonical" href={canonique} />}
+    <link rel="preload" href={policeTitres} as="font" type="font/woff2" crossorigin />
     <!-- Une balise meta ne lit pas les variables CSS : c'est --color-paper en hexadécimal. -->
     <meta name="theme-color" content="#f5f5dc" />
     <link rel="icon" type="image/png" href="/favicon.png" />
@@ -56,6 +62,7 @@ const imagePartage = new URL('/og-canailles.jpg', Astro.site);
     <meta property="og:image" content={imagePartage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="L’équipe des Canailles devant la devanture rouge du bistrot, à Bègles" />
     <meta name="twitter:card" content="summary_large_image" />
 
     {donneesStructurees && <script type="application/ld+json" set:html={JSON.stringify(donneesStructurees)} />}

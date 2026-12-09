@@ -1,13 +1,14 @@
 ---
 // Ce qu'en disent les autres. La citation est un avis client publié par
 // les Canailles sur Instagram ; la note Google et le nombre d'avis ont été
-// relevés sur leur fiche en septembre 2026, à rafraîchir de temps en temps,
-// tout comme l'année du guide.
+// relevés sur leur fiche en septembre 2026, à rafraîchir de temps en temps.
+// Gault&Millau : une fiche sur leur site (marquée « Sponsorisé »), pas une
+// sélection du guide ni une toque. Ne rien écrire de plus sans preuve.
 import { maison } from '../data/maison';
 ---
 
 <section class="avis" aria-labelledby="avis-titre">
-  <div class="avis__interieur page" data-apparait>
+  <div class="avis__interieur page">
     <h2 id="avis-titre" class="visually-hidden">Ce qu’en disent les clients</h2>
     <figure class="avis__citation">
       <blockquote>
@@ -19,8 +20,8 @@ import { maison } from '../data/maison';
     <ul class="avis__preuves">
       <li>
         <a href={maison.gaultMillau} rel="noopener">
-          <strong>Gault&amp;Millau 2026</strong>
-          <span>Bistrot référencé au guide</span>
+          <strong>Gault&amp;Millau</strong>
+          <span>Le bistrot a sa fiche sur le site du guide</span>
         </a>
       </li>
       <li>
@@ -73,7 +74,7 @@ import { maison } from '../data/maison';
 
   .avis__preuves li {
     padding-top: var(--space-sm);
-    border-top: 2px solid var(--color-rouge);
+    border-top: var(--rule-thick) solid var(--color-rouge);
   }
 
   .avis__preuves a {
@@ -82,12 +83,11 @@ import { maison } from '../data/maison';
 
   .avis__preuves a:hover strong {
     text-decoration: underline;
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: var(--rule-thick);
   }
 
   .avis__preuves strong {
     font-size: var(--text-xl);
-    font-style: italic;
     color: var(--color-rouge);
     text-underline-offset: 0.15em;
   }

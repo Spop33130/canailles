@@ -9,25 +9,41 @@
 // stationnement, les groupes ou les moyens de paiement tant que le patron
 // ne les a pas confirmés.
 import { maison, horaires, heureLisible } from '../data/maison';
-import { menuDuMidi, entrees, aPartager, plats, desserts, estDecline, prixLisible } from '../data/carte';
+import { menuDuMidi, entrees, aPartager, plats, desserts, estDecline, prixAvecEuro } from '../data/carte';
 import { cave } from '../data/vins';
 
-// Heure de fermeture la plus courante, puis les jours qui font exception.
-const ouverts = horaires.filter((h) => h.creneau);
-const frequences = new Map<string, number>();
-ouverts.forEach((h) => frequences.set(h.creneau!.ferme, (frequences.get(h.creneau!.ferme) ?? 0) + 1));
-const fermetureHabituelle = [...frequences].sort((a, b) => b[1] - a[1])[0][0];
-const tardifs = ouverts.filter((h) => h.creneau!.ferme !== fermetureHabituelle);
-const joursFermes = horaires.filter((h) => !h.creneau).map((h) => h.jour.toLowerCase());
+// Les jours de la semaine regroupés quand ils se suivent : « du lundi au
+// vendredi », sinon « le samedi », « le mardi et le jeudi ».
+const ordre = horaires.map((h) => h.jour);
+function enPlage(jours: string[]): string {
+  const rangs = jours.map((j) => ordre.indexOf(j));
+  const suivis = rangs.every((r, i) => i === 0 || r === rangs[i - 1] + 1);
+  const bas = jours.map((j) => j.toLowerCase());
+  if (suivis && bas.length >= 3) return `du ${bas[0]} au ${bas[bas.length - 1]}`;
+  return bas.map((j) => `le ${j}`).join(' et ');
+}
 
-const exceptions = tardifs
-  .map((h) => `le ${h.jour.toLowerCase()}, où l’on reste jusqu’à ${heureLisible(h.creneau!.ferme)}`)
-  .join(' ; ');
-const soirEtDimanche =
-  `On ferme à ${heureLisible(fermetureHabituelle)}` +
-  (exceptions ? `, sauf ${exceptions}` : '') +
-  '.' +
-  (joursFermes.length ? ` Fermé le ${joursFermes.join(' et le ')}.` : '');
+// Les horaires en une phrase, groupés par heure d'ouverture, avec les
+// fermetures tardives entre parenthèses : « du lundi au vendredi de 8 h à
+// 20 h (jusqu’à 1 h le jeudi) et le samedi de 10 h à 20 h ».
+const ouverts = horaires.filter((h) => h.creneau);
+const parOuverture = new Map<string, typeof ouverts>();
+ouverts.forEach((h) => parOuverture.set(h.creneau!.ouvre, [...(parOuverture.get(h.creneau!.ouvre) ?? []), h]));
+const phraseHoraires = [...parOuverture]
+  .map(([ouvre, jours]) => {
+    const fermetures = new Map<string, number>();
+    jours.forEach((h) => fermetures.set(h.creneau!.ferme, (fermetures.get(h.creneau!.ferme) ?? 0) + 1));
+    const habituelle = [...fermetures].sort((a, b) => b[1] - a[1])[0][0];
+    const tardifs = jours
+      .filter((h) => h.creneau!.ferme !== habituelle)
+      .map((h) => `jusqu’à ${heureLisible(h.creneau!.ferme)} le ${h.jour.toLowerCase()}`);
+    return (
+      `${enPlage(jours.map((h) => h.jour))} de ${heureLisible(ouvre)} à ${heureLisible(habituelle)}` +
+      (tardifs.length ? ` (${tardifs.join(', ')})` : '')
+    );
+  })
+  .join(' et ');
+const fermeLeDimanche = !horaires.find((h) => h.jour === 'Dimanche')?.creneau;
 
 // Seuls les plats que la carte marque elle-même comme végétariens.
 const platsVegetariens = [
@@ -41,32 +57,54 @@ const platsVegetariens = [
   ),
 ];
 
+// Le couscous et le tajine, avec leurs prix lus sur la carte.
+const couscous = plats.find((p) => estDecline(p) && p.nom === 'Couscous');
+const tajine = plats.find((p) => !estDecline(p) && p.nom.startsWith('Tajine'));
+const prixCouscous =
+  couscous && estDecline(couscous)
+    ? couscous.variantes.map((v) => `${v.nom.toLowerCase()} ${prixAvecEuro(v.prix)}`).join(', ')
+    : '';
+const platDuJour = plats.find((p) => p.nom === 'Plat du jour');
+
 // Le vin au verre : combien de références et à partir de quel prix.
 const auVerre = cave.flatMap((famille) => famille.vins).filter((vin) => vin.verre !== undefined);
 const verreLeMoinsCher = Math.min(...auVerre.map((vin) => vin.verre!));
 
 const [formuleCourte, formuleComplete] = menuDuMidi.formules;
 
+// Chaque réponse se comprend seule, sans le reste de la page : c'est ce
+// qu'un moteur de recherche ou un assistant en reprend. Le nom et la ville
+// y sont donc écrits en toutes lettres.
 const questions = [
   {
+    question: 'Qu’est-ce que Les Canailles ?',
+    reponse: `Les Canailles est un bistrot à la française situé ${maison.adresse.rue}, à ${maison.adresse.ville}, ${maison.reperes.charAt(0).toLowerCase()}${maison.reperes.slice(1)}. Il est tenu par Khadija et son fils Sabri ; la cheffe y cuisine aussi le couscous et le tajine de ses origines marocaines.`,
+  },
+  {
     question: 'Comment réserver une table ?',
-    reponse: `En ligne, avec le bouton « Réserver » de ce site, ou par téléphone au ${maison.telephone.affiche}. Pour le soir même ou une grande tablée, le téléphone est le plus simple.`,
+    reponse: `En ligne, avec le bouton «\u00a0Réserver\u00a0» de ce site, ou par téléphone au ${maison.telephone.affiche}. Pour le soir même ou une grande tablée, le téléphone est le plus simple.`,
   },
   {
-    question: 'Le menu du midi, c’est quand et combien ?',
-    reponse: `${menuDuMidi.quand}. ${prixLisible(formuleCourte.prix)} € pour une entrée et le plat du jour, ou le plat du jour et un dessert ; ${prixLisible(formuleComplete.prix)} € pour entrée, plat, dessert et un verre de vin.`,
+    question: 'Quel est le prix du menu du midi ?',
+    // « Sauf le week-end et les jours fériés » (menuDuMidi.quand), dit
+    // autrement pour que la phrase tienne seule.
+    reponse: `Aux Canailles, le menu du midi est servi du lundi au vendredi, hors jours fériés : ${prixAvecEuro(formuleCourte.prix)} pour une entrée et le plat du jour, ou le plat du jour et un dessert ; ${prixAvecEuro(formuleComplete.prix)} pour entrée, plat du jour, dessert et un verre de vin.${platDuJour && !estDecline(platDuJour) ? ` Le plat du jour seul coûte ${prixAvecEuro(platDuJour.prix)}.` : ''}`,
   },
   {
-    question: 'Êtes-vous ouverts le soir et le dimanche ?',
-    reponse: soirEtDimanche,
+    question: 'Êtes-vous ouverts le dimanche ?',
+    reponse: `${fermeLeDimanche ? 'Non, le bistrot est fermé le dimanche.' : 'Oui.'} Il est ouvert ${phraseHoraires}.`,
+  },
+  {
+    question: 'Y a-t-il du couscous ?',
+    reponse: `Oui : couscous ${prixCouscous}${tajine && !estDecline(tajine) ? `, et un ${tajine.nom.toLowerCase()} à ${prixAvecEuro(tajine.prix)}` : ''}. Des plats que la cheffe tient de ses origines marocaines.`,
   },
   {
     question: 'Y a-t-il des plats végétariens ?',
-    reponse: `Oui, toute l’année à la carte : ${platsVegetariens.join(', ')}.`,
+    reponse: `Oui, sur la carte actuelle : ${platsVegetariens.join(', ')}.`,
   },
   {
     question: 'Peut-on boire du vin au verre ?',
-    reponse: `Oui, ${auVerre.length} vins sont servis au verre (15 cl), à partir de ${prixLisible(verreLeMoinsCher)} €. La cave complète est sur la page carte.`,
+    reponse: `Oui, ${auVerre.length} vins sont servis au verre (15 cl), à partir de ${prixAvecEuro(verreLeMoinsCher)}. La cave complète est sur la page carte.`,
   },
   {
     question: 'Peut-on manger dehors ?',
@@ -80,11 +118,11 @@ const questions = [
 ---
 
 <section class="savoir page" id="bon-a-savoir" aria-labelledby="savoir-titre">
-  <div class="savoir__tete" data-apparait>
+  <div class="savoir__tete">
     <p class="surtitre">Questions fréquentes</p>
     <h2 id="savoir-titre">Bon à savoir</h2>
   </div>
-  <div class="savoir__liste" data-apparait>
+  <div class="savoir__liste">
     {
       questions.map(({ question, reponse }) => (
         <div class="savoir__item">
@@ -102,7 +140,6 @@ const questions = [
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: var(--space-xl) var(--space-2xl);
     padding-block: var(--space-2xl) var(--space-3xl);
-    border-top: var(--rule-thin) solid var(--color-rule);
   }
 
   .savoir__tete {

@@ -109,6 +109,15 @@ import { maison, societe } from '../data/maison';
     outline-color: var(--color-on-rouge);
   }
 
+  /* Liens du pied de page : même hauteur minimale au doigt que les autres. */
+  @media (pointer: coarse) {
+    .pied a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--control-h-sm);
+    }
+  }
+
   @media (max-width: 63.99rem) {
     .pied__colonnes {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
